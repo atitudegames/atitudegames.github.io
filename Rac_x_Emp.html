@@ -2,10 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>A Jornada do Conhecimento: Racionalistas vs Empiristas</title>
 <style>
-    /* VARIÁVEIS DE ESTÉTICA PARA CUSTOMIZAÇÃO */
+    /* =======================================================
+       VARIÁVEIS DE ESTÉTICA PARA CUSTOMIZAÇÃO (MANTIDAS)
+       ======================================================= */
     :root {
         --fundo-geral-img: none; 
         --fundo-geral-cor: #1a1a2e;
@@ -28,52 +30,920 @@
         --img-casa-perg: none; 
     }
 
-    body { font-family: 'Georgia', serif; margin: 0; padding: 0; background: var(--fundo-geral-cor) var(--fundo-geral-img) center/cover; color: var(--texto-cor); overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
-    h1, h2, h3 { text-shadow: 2px 2px 4px #000; color: var(--destaque-cor); margin: 0 0 10px 0; }
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+    }
+
+    body {
+        font-family: 'Georgia', serif;
+        background: var(--fundo-geral-cor) var(--fundo-geral-img) center/cover fixed;
+        color: var(--texto-cor);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    h1, h2, h3 {
+        text-shadow: 2px 2px 4px #000;
+        color: var(--destaque-cor);
+        margin: 0 0 10px 0;
+    }
     
-    button { padding: 12px 15px; font-size: 16px; background: var(--destaque-cor); color: #1a1a2e; border: 2px solid #fff; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: inherit; transition: 0.2s; width: 100%; margin-bottom: 10px; }
+    button {
+        padding: 12px 15px;
+        font-size: 16px;
+        background: var(--destaque-cor);
+        color: #1a1a2e;
+        border: 2px solid #fff;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        font-family: inherit;
+        transition: 0.2s;
+        width: 100%;
+        margin-bottom: 10px;
+        touch-action: manipulation; /* Evita atraso de clique/zoom no toque */
+        -webkit-tap-highlight-color: transparent;
+    }
     button:hover { background: #d49a2a; color: #fff; transform: scale(1.02); }
+    button:active { transform: scale(0.98); }
     button:disabled { background: #555; color: #888; cursor: not-allowed; border-color: #666; transform: none; }
 
-    #setup-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: rgba(0,0,0,0.9); z-index: 200; position: absolute; width: 100%; }
-    .setup-form { background: #16213e; padding: 30px; border-radius: 10px; border: 2px solid var(--destaque-cor); text-align: center; width: 400px; }
-    .player-setup { margin-bottom: 15px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-    .player-setup input, .player-setup select { padding: 8px; border-radius: 5px; border: 1px solid #ccc; width: 45%; }
+    /* =======================================================
+       TELA DE CONFIGURAÇÃO INICIAL (RESPONSIVA)
+       ======================================================= */
+    #setup-screen {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        inset: 0;
+        padding: 16px;
+        overflow-y: auto;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 200;
+    }
+    .setup-form {
+        background: #16213e;
+        padding: 28px 24px;
+        border-radius: 12px;
+        border: 2px solid var(--destaque-cor);
+        text-align: center;
+        width: 100%;
+        max-width: 420px;
+        margin: auto;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+    }
+    .setup-form h1 { font-size: clamp(1.35rem, 4.5vw, 1.85rem); }
+    .setup-form select#num-players {
+        padding: 8px 12px;
+        margin: 6px 0 18px 0;
+        border-radius: 6px;
+        border: 1px solid var(--destaque-cor);
+        font-size: 16px; /* Evita zoom automático no iOS */
+        font-family: inherit;
+        background: #fff;
+        color: #1a1a2e;
+    }
+    .player-setup {
+        margin-bottom: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(0, 0, 0, 0.25);
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .player-setup b {
+        font-size: 14px;
+        white-space: nowrap;
+        min-width: 90px;
+        text-align: left;
+    }
+    .player-setup input,
+    .player-setup select {
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        flex: 1 1 110px;
+        min-width: 0;
+        font-size: 16px; /* Evita zoom automático no iOS */
+        font-family: inherit;
+    }
 
-    #game-screen { display: none; flex: 1; display: flex; flex-direction: row; padding: 15px; gap: 15px; box-sizing: border-box; min-height: 0; }
+    /* =======================================================
+       LAYOUT PRINCIPAL DO JOGO (DESKTOP: 3 COLUNAS)
+       ======================================================= */
+    #game-screen {
+        display: none;
+        flex: 1;
+        flex-direction: row;
+        padding: 15px;
+        gap: 15px;
+        min-height: 0;
+        min-width: 0;
+    }
     
-    #left-panel { width: 300px; background: rgba(22, 33, 62, 0.9); border: 2px solid var(--destaque-cor); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 15px; height: 100%; box-sizing: border-box; }
-    .score-item { padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.5); border: 1px solid #555; display: flex; align-items: center; gap: 10px; opacity: 0.6; transition: 0.3s; margin-bottom: 8px; }
-    .score-item.active { opacity: 1; border-color: var(--destaque-cor); box-shadow: 0 0 10px var(--destaque-cor); background: rgba(229, 177, 67, 0.2); }
-    .pawn-icon { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 5px #000; }
+    #left-panel {
+        width: 300px;
+        flex-shrink: 0;
+        background: rgba(22, 33, 62, 0.92);
+        border: 2px solid var(--destaque-cor);
+        border-radius: 10px;
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        height: 100%;
+        min-height: 0;
+    }
+    #scoreboard {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .score-item {
+        padding: 10px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid #555;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        opacity: 0.65;
+        transition: 0.3s;
+        min-width: 0;
+    }
+    .score-item.active {
+        opacity: 1;
+        border-color: var(--destaque-cor);
+        box-shadow: 0 0 10px var(--destaque-cor);
+        background: rgba(229, 177, 67, 0.2);
+    }
+    .score-info {
+        text-align: left;
+        min-width: 0;
+        flex: 1;
+    }
+    .score-name {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .pawn-icon {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 5px #000;
+    }
     
-    #log-container { flex: 1; min-height: 0; background: rgba(0,0,0,0.6); border-radius: 5px; padding: 10px; overflow-y: auto; font-size: 14px; border: 1px solid #444; display: flex; flex-direction: column; gap: 8px; }
-    .log-entry { border-bottom: 1px solid #333; padding-bottom: 5px; }
+    #log-container {
+        flex: 1;
+        min-height: 0;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 6px;
+        padding: 10px;
+        overflow-y: auto;
+        font-size: 14px;
+        border: 1px solid #444;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        -webkit-overflow-scrolling: touch;
+    }
+    .log-entry { border-bottom: 1px solid #333; padding-bottom: 5px; line-height: 1.35; }
     .log-highlight { color: var(--destaque-cor); font-weight: bold; }
 
-    #center-panel { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; }
-    #board-wrapper { width: 100%; max-width: 85vh; aspect-ratio: 1/1; position: relative; background: var(--tabuleiro-fundo-cor) var(--tabuleiro-fundo-img) center/cover; border: 4px solid var(--destaque-cor); border-radius: 10px; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
-    .square { width: 10%; height: 10%; position: absolute; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: bold; color: rgba(255,255,255,0.5); text-shadow: 1px 1px 2px #000; }
+    /* =======================================================
+       PAINEL CENTRAL E TABULEIRO
+       Usa container query (cqw) para escalar fontes das casas
+       proporcionalmente em qualquer largura de tela.
+       ======================================================= */
+    #center-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 0;
+        min-width: 0;
+        gap: 8px;
+    }
+    #board-wrapper {
+        width: 100%;
+        max-width: min(85vh, 85dvh, 100%);
+        aspect-ratio: 1 / 1;
+        position: relative;
+        background: var(--tabuleiro-fundo-cor) var(--tabuleiro-fundo-img) center/cover;
+        border: 4px solid var(--destaque-cor);
+        border-radius: 10px;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+        container-type: inline-size;
+    }
+    .square {
+        width: 10%;
+        height: 10%;
+        position: absolute;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(8.5px, 2.75cqw, 1.1rem);
+        font-weight: bold;
+        color: rgba(255, 255, 255, 0.58);
+        text-shadow: 1px 1px 2px #000;
+        user-select: none;
+    }
+    /* Cantos arredondados para acompanhar a moldura do tabuleiro sem cortar os rótulos */
+    #casa-100 { border-top-left-radius: 6px; }
+    #casa-91  { border-top-right-radius: 6px; }
+    #casa-1   { border-bottom-left-radius: 6px; }
+    #casa-10  { border-bottom-right-radius: 6px; }
     
-    .casa-rac { background-color: rgba(41, 128, 185, 0.5); background-image: var(--img-casa-rac); background-size: cover; background-position: center; box-shadow: inset 0 0 15px var(--casa-racionalista-cor); }
-    .casa-emp { background-color: rgba(252, 108, 133, 0.5); background-image: var(--img-casa-emp); background-size: cover; background-position: center; box-shadow: inset 0 0 15px var(--casa-empirista-cor); }
-    .casa-perg { background-color: rgba(243, 156, 18, 0.5); background-image: var(--img-casa-perg); background-size: cover; background-position: center; box-shadow: inset 0 0 15px var(--casa-pergunta-cor); }
+    .casa-rac {
+        background-color: rgba(41, 128, 185, 0.5);
+        background-image: var(--img-casa-rac);
+        background-size: cover;
+        background-position: center;
+        box-shadow: inset 0 0 15px var(--casa-racionalista-cor);
+    }
+    .casa-emp {
+        background-color: rgba(252, 108, 133, 0.5);
+        background-image: var(--img-casa-emp);
+        background-size: cover;
+        background-position: center;
+        box-shadow: inset 0 0 15px var(--casa-empirista-cor);
+    }
+    .casa-perg {
+        background-color: rgba(243, 156, 18, 0.5);
+        background-image: var(--img-casa-perg);
+        background-size: cover;
+        background-position: center;
+        box-shadow: inset 0 0 15px var(--casa-pergunta-cor);
+    }
 
-    .player-token { width: 35%; height: 35%; border-radius: 50%; position: absolute; border: 2px solid #fff; box-shadow: 0 0 5px #000; transition: all 0.25s linear; display: flex; justify-content: center; z-index: 10; }
-    .player-name-label { position: absolute; top: -25px; background: rgba(0,0,0,0.8); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap; pointer-events: none; border: 1px solid #555; }
+    /* Legenda discreta de cores logo abaixo do tabuleiro */
+    .board-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px 16px;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.85);
+        text-shadow: 1px 1px 2px #000;
+        padding: 2px 6px;
+    }
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .legend-swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        display: inline-block;
+    }
+    .swatch-rac { background: rgba(41, 128, 185, 0.7); box-shadow: inset 0 0 5px var(--casa-racionalista-cor); }
+    .swatch-emp { background: rgba(252, 108, 133, 0.7); box-shadow: inset 0 0 5px var(--casa-empirista-cor); }
+    .swatch-perg { background: rgba(243, 156, 18, 0.7); box-shadow: inset 0 0 5px var(--casa-pergunta-cor); }
+
+    /* =======================================================
+       PEÕES E RÓTULOS DE NOME (COM AJUSTE ANTI-CORTE)
+       ======================================================= */
+    .player-token {
+        width: 36%;
+        height: 36%;
+        border-radius: 50%;
+        position: absolute;
+        border: 2px solid #fff;
+        box-shadow: 0 0 5px #000;
+        transition: all 0.25s linear;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
+    .player-token.active-token {
+        z-index: 25;
+        animation: pulseToken 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseToken {
+        0%, 100% { box-shadow: 0 0 5px #000, 0 0 0 0 rgba(229, 177, 67, 0.75); }
+        50% { box-shadow: 0 0 7px #000, 0 0 0 5px rgba(229, 177, 67, 0); }
+    }
+
+    /* Número do jogador dentro do peão (visível em telas menores para leitura rápida) */
+    .token-num {
+        display: none;
+        font-family: sans-serif;
+        font-weight: 800;
+        font-size: clamp(7px, 2.3cqw, 11px);
+        line-height: 1;
+        color: #fff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+        pointer-events: none;
+    }
+    .p3 .token-num {
+        color: #1a1a2e;
+        text-shadow: none;
+    }
+
+    .player-name-label {
+        position: absolute;
+        top: -24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.88);
+        color: #fff;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-family: sans-serif;
+        white-space: nowrap;
+        pointer-events: none;
+        border: 1px solid #666;
+        z-index: 30;
+    }
+    /* Evita corte nas bordas superior, esquerda e direita do tabuleiro */
+    .player-name-label.label-bottom { top: auto; bottom: -22px; }
+    .player-name-label.label-left { left: -2px; transform: none; }
+    .player-name-label.label-right { left: auto; right: -2px; transform: none; }
     
-    .p1 { background: var(--p1-cor); top: 10%; left: 10%; }
-    .p2 { background: var(--p2-cor); top: 10%; right: 10%; }
-    .p3 { background: var(--p3-cor); bottom: 10%; left: 10%; }
-    .p4 { background: var(--p4-cor); bottom: 10%; right: 10%; }
+    .p1 { background: var(--p1-cor); top: 8%; left: 8%; }
+    .p2 { background: var(--p2-cor); top: 8%; right: 8%; }
+    .p3 { background: var(--p3-cor); bottom: 8%; left: 8%; }
+    .p4 { background: var(--p4-cor); bottom: 8%; right: 8%; }
 
-    #right-panel { width: 250px; background: rgba(22, 33, 62, 0.9); border: 2px solid var(--destaque-cor); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; justify-content: center; }
-    #dice-result { font-size: 60px; text-align: center; margin: 20px 0; text-shadow: 0 0 10px var(--destaque-cor); }
+    /* =======================================================
+       PAINEL DIREITO: CONTROLES
+       ======================================================= */
+    #right-panel {
+        width: 250px;
+        flex-shrink: 0;
+        background: rgba(22, 33, 62, 0.92);
+        border: 2px solid var(--destaque-cor);
+        border-radius: 10px;
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .turn-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(229, 177, 67, 0.65);
+        border-radius: 8px;
+        padding: 7px 10px;
+        font-size: 13px;
+        margin-bottom: 10px;
+        min-width: 0;
+    }
+    .turn-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        flex-shrink: 0;
+    }
+    #turn-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .dice-action-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+    #dice-result {
+        font-size: 60px;
+        text-align: center;
+        margin: 8px 0;
+        line-height: 1;
+        text-shadow: 0 0 10px var(--destaque-cor);
+        min-height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #dice-result.rolling {
+        animation: dicePop 0.35s ease-out;
+    }
+    @keyframes dicePop {
+        0% { transform: scale(0.65) rotate(-18deg); }
+        60% { transform: scale(1.2) rotate(8deg); }
+        100% { transform: scale(1) rotate(0deg); }
+    }
+    #btnDado {
+        height: 60px;
+        font-size: 20px;
+        margin-bottom: 0;
+    }
+    .controls-divider {
+        border: none;
+        border-top: 1px solid #555;
+        width: 100%;
+        margin: 18px 0;
+    }
+    .utility-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .utility-buttons button {
+        margin-bottom: 0;
+        font-size: 15px;
+    }
 
-    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; }
-    .modal-content { background: #0f3460; padding: 30px; border-radius: 10px; border: 3px solid var(--destaque-cor); max-width: 550px; text-align: center; }
-    .btn-opcao { background: #16213e; color: #fff; border: 1px solid var(--destaque-cor); text-align: left; }
+    /* =======================================================
+       MODAL DE DESAFIOS, EVENTOS E VITÓRIA
+       ======================================================= */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        padding: 14px;
+        background: rgba(0, 0, 0, 0.85);
+        z-index: 150;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-content {
+        background: #0f3460;
+        padding: 24px 20px;
+        border-radius: 12px;
+        border: 3px solid var(--destaque-cor);
+        width: 100%;
+        max-width: 550px;
+        max-height: 90dvh;
+        overflow-y: auto;
+        text-align: center;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.85);
+        -webkit-overflow-scrolling: touch;
+    }
+    .btn-opcao {
+        background: #16213e;
+        color: #fff;
+        border: 1px solid var(--destaque-cor);
+        text-align: left;
+        line-height: 1.35;
+        font-size: 15px;
+        min-height: 46px;
+    }
     .btn-opcao:hover { background: var(--destaque-cor); color: #000; }
+
+    /* Aviso discreto (toast) sem uso de alert() */
+    #toast-msg {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: rgba(15, 23, 42, 0.95);
+        color: #fff;
+        border: 1px solid var(--destaque-cor);
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-family: sans-serif;
+        z-index: 300;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        max-width: 90vw;
+        text-align: center;
+    }
+    #toast-msg.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    /* =======================================================
+       OTIMIZAÇÃO PARA TABLETS E TELAS MÉDIAS (<= 960px)
+       Tabuleiro em destaque no topo, controles logo abaixo e
+       placar/log organizados abaixo sem espremer o tabuleiro.
+       ======================================================= */
+    @media (max-width: 960px) {
+        body {
+            height: auto;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+        #game-screen {
+            flex-direction: column;
+            padding: 10px;
+            gap: 10px;
+            height: auto;
+            min-height: 100dvh;
+        }
+        #center-panel {
+            order: 1;
+            width: 100%;
+            flex: none;
+            gap: 6px;
+        }
+        #board-wrapper {
+            width: 100%;
+            max-width: min(calc(100vw - 20px), 64dvh);
+            border-width: 3px;
+        }
+        #right-panel {
+            order: 2;
+            width: 100%;
+            padding: 12px;
+            gap: 10px;
+        }
+        #right-panel h2 {
+            display: none;
+        }
+        .turn-badge {
+            margin-bottom: 0;
+        }
+        .dice-action-row {
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
+        }
+        #dice-result {
+            width: 58px;
+            height: 54px;
+            min-height: 54px;
+            font-size: 36px;
+            margin: 0;
+            background: rgba(0, 0, 0, 0.45);
+            border: 2px solid var(--destaque-cor);
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+        #btnDado {
+            flex: 1;
+            height: 54px;
+            font-size: 18px;
+        }
+        .controls-divider {
+            display: none;
+        }
+        .utility-buttons {
+            flex-direction: row;
+            gap: 8px;
+        }
+        .utility-buttons button {
+            flex: 1;
+            padding: 9px 10px;
+            font-size: 13px;
+            min-height: 40px;
+        }
+
+        #left-panel {
+            order: 3;
+            width: 100%;
+            height: auto;
+            padding: 12px;
+            gap: 10px;
+        }
+        #left-panel h2 {
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+        #scoreboard {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .score-item {
+            padding: 8px;
+            gap: 8px;
+        }
+        .score-info {
+            font-size: 13px;
+        }
+        .score-info small {
+            font-size: 11px;
+        }
+        #left-panel h3 {
+            margin-top: 2px;
+            margin-bottom: 0;
+            font-size: 15px;
+        }
+        #log-container {
+            flex: none;
+            max-height: 190px;
+            font-size: 13px;
+        }
+    }
+
+    /* =======================================================
+       OTIMIZAÇÃO PARA CELULARES EM RETRATO (<= 640px)
+       Tabuleiro ocupa quase toda a largura da tela; peões
+       ganham numeração legível e apenas o peão da vez mostra
+       o rótulo flutuante para não poluir as casas vizinhas.
+       ======================================================= */
+    @media (max-width: 640px) {
+        #game-screen {
+            padding: 6px;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            gap: 8px;
+        }
+        #board-wrapper {
+            max-width: min(calc(100vw - 12px), 62dvh);
+            border-width: 2.5px;
+            border-radius: 8px;
+        }
+        #casa-100 { border-top-left-radius: 5px; }
+        #casa-91  { border-top-right-radius: 5px; }
+        #casa-1   { border-bottom-left-radius: 5px; }
+        #casa-10  { border-bottom-right-radius: 5px; }
+
+        .square {
+            border-color: rgba(255, 255, 255, 0.2);
+            font-size: clamp(8.5px, 2.9cqw, 14px);
+        }
+        .player-token {
+            width: 40%;
+            height: 40%;
+            border-width: 1.5px;
+        }
+        .p1 { top: 6%; left: 6%; }
+        .p2 { top: 6%; right: 6%; }
+        .p3 { bottom: 6%; left: 6%; }
+        .p4 { bottom: 6%; right: 6%; }
+
+        .token-num {
+            display: block;
+        }
+        .player-name-label {
+            display: none;
+            font-size: 10px;
+            padding: 1px 5px;
+            top: -19px;
+            border-color: var(--destaque-cor);
+        }
+        .player-name-label.label-bottom {
+            top: auto;
+            bottom: -19px;
+        }
+        .player-token.active-token .player-name-label {
+            display: block;
+        }
+
+        .board-legend {
+            font-size: 11px;
+            gap: 6px 12px;
+        }
+        .legend-swatch {
+            width: 10px;
+            height: 10px;
+        }
+        #right-panel {
+            padding: 10px;
+            gap: 8px;
+        }
+        .turn-badge {
+            font-size: 12.5px;
+            padding: 5px 8px;
+        }
+        #dice-result {
+            width: 52px;
+            height: 50px;
+            min-height: 50px;
+            font-size: 32px;
+        }
+        #btnDado {
+            height: 50px;
+            font-size: 17px;
+            padding: 8px 12px;
+        }
+        .utility-buttons button {
+            font-size: 12.5px;
+            padding: 8px 6px;
+        }
+        #left-panel {
+            padding: 10px;
+            gap: 8px;
+        }
+        #scoreboard {
+            gap: 6px;
+        }
+        .score-item {
+            padding: 6px 8px;
+            gap: 6px;
+        }
+        .pawn-icon {
+            width: 16px;
+            height: 16px;
+        }
+        .score-info {
+            font-size: 12px;
+            line-height: 1.25;
+        }
+        .score-info small {
+            font-size: 10.5px;
+        }
+        #log-container {
+            max-height: 165px;
+            font-size: 12.5px;
+            padding: 8px;
+        }
+        .modal-content {
+            padding: 18px 14px;
+        }
+        #modal-titulo {
+            font-size: 20px !important;
+        }
+        #modal-texto {
+            font-size: 15.5px !important;
+            margin: 14px 0 !important;
+        }
+        .btn-opcao {
+            font-size: 14px;
+            padding: 11px 12px;
+        }
+        .setup-form {
+            padding: 20px 14px;
+        }
+        .player-setup b {
+            width: 100%;
+            min-width: 0;
+        }
+    }
+
+    /* =======================================================
+       OTIMIZAÇÃO PARA CELULARES EM PAISAGEM (HORIZONTAL)
+       Mantém o tabuleiro alto ao centro e painéis compactos
+       nas laterais com rolagem interna quando necessário.
+       ======================================================= */
+    @media (max-height: 550px) and (orientation: landscape) {
+        body {
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+        #game-screen {
+            flex-direction: row;
+            height: 100dvh;
+            min-height: 0;
+            padding: 6px;
+            gap: 8px;
+        }
+        #left-panel {
+            order: 1;
+            width: clamp(145px, 23vw, 220px);
+            height: 100%;
+            padding: 8px;
+            gap: 6px;
+            overflow-y: auto;
+        }
+        #left-panel h2 {
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+        #scoreboard {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .score-item {
+            padding: 5px 6px;
+            gap: 6px;
+        }
+        .pawn-icon {
+            width: 14px;
+            height: 14px;
+        }
+        .score-info {
+            font-size: 11px;
+        }
+        .score-info small {
+            font-size: 10px;
+        }
+        #left-panel h3 {
+            font-size: 12.5px;
+            margin-top: 4px;
+        }
+        #log-container {
+            flex: 1;
+            min-height: 70px;
+            max-height: none;
+            font-size: 11px;
+            padding: 6px;
+        }
+        #center-panel {
+            order: 2;
+            flex: 1;
+            height: 100%;
+            width: auto;
+            min-width: 0;
+            gap: 3px;
+        }
+        #board-wrapper {
+            width: min(100%, calc(100dvh - 34px));
+            max-width: calc(100dvh - 34px);
+            border-width: 2.5px;
+        }
+        .board-legend {
+            font-size: 10px;
+            gap: 8px;
+            padding: 0;
+        }
+        .legend-swatch {
+            width: 9px;
+            height: 9px;
+        }
+        .token-num {
+            display: block;
+        }
+        .player-token {
+            width: 40%;
+            height: 40%;
+            border-width: 1.5px;
+        }
+        .p1 { top: 6%; left: 6%; }
+        .p2 { top: 6%; right: 6%; }
+        .p3 { bottom: 6%; left: 6%; }
+        .p4 { bottom: 6%; right: 6%; }
+        .player-name-label {
+            display: none;
+            font-size: 9.5px;
+            padding: 1px 4px;
+            top: -17px;
+        }
+        .player-name-label.label-bottom {
+            top: auto;
+            bottom: -17px;
+        }
+        .player-token.active-token .player-name-label {
+            display: block;
+        }
+        #right-panel {
+            order: 3;
+            width: clamp(135px, 21vw, 200px);
+            height: 100%;
+            padding: 8px;
+            gap: 8px;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        #right-panel h2 {
+            display: none;
+        }
+        .turn-badge {
+            font-size: 11px;
+            padding: 5px 6px;
+        }
+        .dice-action-row {
+            flex-direction: column;
+            gap: 6px;
+        }
+        #dice-result {
+            width: 52px;
+            height: 48px;
+            min-height: 48px;
+            font-size: 32px;
+            margin: 0 auto;
+        }
+        #btnDado {
+            width: 100%;
+            height: 44px;
+            font-size: 14px;
+            padding: 6px 8px;
+        }
+        .controls-divider {
+            display: none;
+        }
+        .utility-buttons {
+            flex-direction: column;
+            gap: 6px;
+        }
+        .utility-buttons button {
+            font-size: 11.5px;
+            padding: 7px 6px;
+            min-height: 34px;
+        }
+    }
 </style>
 </head>
 <body>
@@ -82,13 +952,14 @@
     <source src="https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3" type="audio/mpeg">
 </audio>
 
+<!-- Tela de Configuração -->
 <div id="setup-screen">
     <div class="setup-form">
         <h1>A Jornada do Conhecimento</h1>
         <h3 style="color: #fff; font-size: 16px;">Racionalistas vs Empiristas</h3>
-        <hr style="border-color: #555; margin-bottom:20px;">
-        <label>Número de Jogadores:</label>
-        <select id="num-players" onchange="atualizarFormularios()" style="padding: 5px; margin-bottom: 20px;">
+        <hr style="border-color: #555; margin-bottom: 18px;">
+        <label for="num-players">Número de Jogadores:</label><br>
+        <select id="num-players" onchange="atualizarFormularios()">
             <option value="2">2 Jogadores</option>
             <option value="3">3 Jogadores</option>
             <option value="4">4 Jogadores</option>
@@ -98,26 +969,43 @@
     </div>
 </div>
 
+<!-- Tela Principal do Jogo -->
 <div id="game-screen">
     <div id="left-panel">
         <h2 style="text-align: center;">Placar</h2>
         <div id="scoreboard"></div>
-        <h3 style="margin-top: 10px; font-size: 16px; border-bottom: 1px solid #555; padding-bottom: 5px;">Últimas Ações</h3>
+        <h3 style="margin-top: 6px; font-size: 16px; border-bottom: 1px solid #555; padding-bottom: 5px;">Últimas Ações</h3>
         <div id="log-container"></div>
     </div>
+
     <div id="center-panel">
-        <div id="board-wrapper"></div>
+        <div id="board-wrapper" aria-label="Tabuleiro com 100 casas"></div>
+        <div class="board-legend" aria-label="Legenda das casas">
+            <span class="legend-item"><span class="legend-swatch swatch-rac"></span>Racionalista</span>
+            <span class="legend-item"><span class="legend-swatch swatch-emp"></span>Empirista</span>
+            <span class="legend-item"><span class="legend-swatch swatch-perg"></span>Desafio</span>
+        </div>
     </div>
+
     <div id="right-panel">
         <h2 style="text-align: center;">Controles</h2>
-        <div id="dice-result">🎲</div>
-        <button id="btnDado" onclick="rolarDado()" style="height: 60px; font-size: 20px;">Rolar Dado</button>
-        <hr style="border-color: #555; width: 100%; margin: 20px 0;">
-        <button onclick="toggleMusic()" id="btnMusic">🔊 Pausar Música</button>
-        <button onclick="toggleFullscreen()">🖥️ Tela Cheia</button>
+        <div id="turn-indicator" class="turn-badge" aria-live="polite">
+            <span id="turn-dot" class="turn-dot"></span>
+            <span id="turn-text">Vez de: —</span>
+        </div>
+        <div class="dice-action-row">
+            <div id="dice-result" aria-label="Resultado do dado">🎲</div>
+            <button id="btnDado" onclick="rolarDado()">Rolar Dado</button>
+        </div>
+        <hr class="controls-divider">
+        <div class="utility-buttons">
+            <button onclick="toggleMusic()" id="btnMusic">🔊 Pausar Música</button>
+            <button onclick="toggleFullscreen()" id="btnFullscreen">🖥️ Tela Cheia</button>
+        </div>
     </div>
 </div>
 
+<!-- Modal de Eventos, Perguntas e Fim de Jogo -->
 <div id="modal-geral" class="modal-overlay">
     <div class="modal-content">
         <h2 id="modal-titulo" style="font-size: 24px;">Aviso</h2>
@@ -127,40 +1015,74 @@
     </div>
 </div>
 
+<!-- Toast para avisos discretos -->
+<div id="toast-msg" role="status" aria-live="polite"></div>
+
 <script>
     const totalCasas = 100;
     let jogadores = [];
     let turnoAtual = 0;
     let jogando = false;
+    let musicaLigada = false;
     let mapaCasas = {}; 
     const coresHex = ["var(--p1-cor)", "var(--p2-cor)", "var(--p3-cor)", "var(--p4-cor)"];
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    
-    function tocarSom(tipo) {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gainNode = audioCtx.createGain();
-        osc.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-        if (tipo === 'positivo') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
-            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
-            osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
-            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.5);
-        } else if (tipo === 'negativo') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-            osc.frequency.linearRampToValueAtTime(150, audioCtx.currentTime + 0.4);
-            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.4);
+    // Inicialização segura do AudioContext para navegadores móveis
+    let audioCtx = null;
+    function obterAudioCtx() {
+        try {
+            if (!audioCtx) {
+                const AudioClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioClass) audioCtx = new AudioClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        } catch (err) {
+            console.warn("Áudio indisponível:", err);
         }
+        return audioCtx;
+    }
+
+    function tocarSom(tipo) {
+        try {
+            const ctx = obterAudioCtx();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            if (tipo === 'positivo') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.5);
+            } else if (tipo === 'negativo') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.4);
+                gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.4);
+            }
+        } catch (err) {
+            console.warn("Erro ao reproduzir som:", err);
+        }
+    }
+
+    let toastTimer = null;
+    function mostrarToast(texto) {
+        const el = document.getElementById("toast-msg");
+        if (!el) return;
+        el.textContent = texto;
+        el.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("visible"), 2600);
     }
 
     const dbOriginal = {
@@ -256,7 +1178,7 @@
     resetarBaralhos();
 
     function sacarCarta(tipo) {
-        if(decks[tipo].length === 0) decks[tipo] = [...dbOriginal[tipo]];
+        if (decks[tipo].length === 0) decks[tipo] = [...dbOriginal[tipo]];
         const index = Math.floor(Math.random() * decks[tipo].length);
         const carta = decks[tipo][index];
         decks[tipo].splice(index, 1);
@@ -268,11 +1190,11 @@
         const container = document.getElementById("players-inputs");
         container.innerHTML = "";
         const cores = ["Vermelho", "Azul", "Amarelo", "Roxo"];
-        for(let i = 0; i < num; i++) {
+        for (let i = 0; i < num; i++) {
             container.innerHTML += `
                 <div class="player-setup">
-                    <b style="color: #fff;">P${i+1} (${cores[i]}):</b>
-                    <input type="text" id="nome-p${i}" placeholder="Nome" value="Jogador ${i+1}">
+                    <b style="color: ${coresHex[i]};">P${i + 1} (${cores[i]}):</b>
+                    <input type="text" id="nome-p${i}" placeholder="Nome" value="Jogador ${i + 1}" maxlength="20">
                     <select id="fac-p${i}">
                         <option value="rac">Racionalista</option>
                         <option value="emp">Empirista</option>
@@ -285,22 +1207,23 @@
     function iniciarJogo() {
         const bgMusic = document.getElementById("bg-music");
         bgMusic.volume = 0.3; 
-        
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        obterAudioCtx();
+
         bgMusic.play().then(() => {
             document.getElementById("btnMusic").innerText = "🔊 Pausar Música";
             musicaLigada = true;
-        }).catch(e => {
+        }).catch(() => {
             musicaLigada = false;
             document.getElementById("btnMusic").innerText = "🔇 Tocar Música";
         });
 
-        const num = parseInt(document.getElementById("num-players").value);
+        const num = parseInt(document.getElementById("num-players").value, 10);
         jogadores = [];
-        for(let i = 0; i < num; i++) {
+        turnoAtual = 0;
+        for (let i = 0; i < num; i++) {
             jogadores.push({
                 id: i,
-                nome: document.getElementById(`nome-p${i}`).value || `Jogador ${i+1}`,
+                nome: document.getElementById(`nome-p${i}`).value.trim() || `Jogador ${i + 1}`,
                 fac: document.getElementById(`fac-p${i}`).value,
                 pos: 1,
                 terminou: false
@@ -309,13 +1232,24 @@
         
         document.getElementById("setup-screen").style.display = "none";
         document.getElementById("game-screen").style.display = "flex";
-        
+        document.getElementById("btnDado").disabled = false;
+        document.getElementById("dice-result").innerText = "🎲";
+
         gerarTabuleiro();
-        atualizarPlacar();
         atualizarPosicoes();
         jogando = true;
         document.getElementById("log-container").innerHTML = "";
         logAction("O jogo começou! A Jornada do Conhecimento se inicia.");
+
+        // Garante que o tabuleiro comece visível no topo em dispositivos móveis
+        window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function calcularCoordenadasCasa(pos) {
+        const linha = Math.floor((pos - 1) / 10);
+        let col = (pos - 1) % 10;
+        if (linha % 2 !== 0) col = 9 - col;
+        return { linha, col };
     }
 
     function gerarTabuleiro() {
@@ -323,27 +1257,27 @@
         board.innerHTML = "";
         mapaCasas = {};
         
-        for(let i = 1; i <= totalCasas; i++) {
+        for (let i = 1; i <= totalCasas; i++) {
             const div = document.createElement("div");
             div.className = "square";
             div.id = `casa-${i}`;
             
-            let linha = Math.floor((i - 1) / 10);
-            let col = (i - 1) % 10;
-            if(linha % 2 !== 0) col = 9 - col; 
-            
+            const { linha, col } = calcularCoordenadasCasa(i);
             div.style.bottom = `${linha * 10}%`;
             div.style.left = `${col * 10}%`;
-            div.innerHTML = i;
+            div.textContent = i;
             
-            if(i > 1 && i < 100) {
-                let mod = i % 6; 
-                if(mod === 1) { 
-                    div.classList.add("casa-rac"); mapaCasas[i] = { tipo: "rac" }; 
-                } else if(mod === 3) { 
-                    div.classList.add("casa-emp"); mapaCasas[i] = { tipo: "emp" }; 
-                } else if(mod === 5) { 
-                    div.classList.add("casa-perg"); mapaCasas[i] = { tipo: "perg" }; 
+            if (i > 1 && i < 100) {
+                const mod = i % 6; 
+                if (mod === 1) { 
+                    div.classList.add("casa-rac");
+                    mapaCasas[i] = { tipo: "rac" }; 
+                } else if (mod === 3) { 
+                    div.classList.add("casa-emp");
+                    mapaCasas[i] = { tipo: "emp" }; 
+                } else if (mod === 5) { 
+                    div.classList.add("casa-perg");
+                    mapaCasas[i] = { tipo: "perg" }; 
                 }
             }
             board.appendChild(div);
@@ -354,18 +1288,47 @@
         const score = document.getElementById("scoreboard");
         score.innerHTML = "";
         jogadores.forEach((j, index) => {
-            const isAtivo = (index === turnoAtual && !j.terminou) ? "active" : "";
+            const isAtivo = (index === turnoAtual && !j.terminou);
+            const classeAtivo = isAtivo ? "active" : "";
             const estiloFim = j.terminou ? "opacity: 0.4; text-decoration: line-through;" : "";
             const facao = j.fac === 'rac' ? 'Racionalista' : 'Empirista';
-            score.innerHTML += `
-                <div class="score-item ${isAtivo}" style="${estiloFim}">
-                    <span class="pawn-icon" style="background: ${coresHex[j.id]}"></span>
-                    <div style="text-align: left;">
-                        <b style="color: ${(index === turnoAtual && !j.terminou) ? 'var(--destaque-cor)' : '#fff'}">${j.nome}</b><br>
-                        <small>${facao} | Casa: ${j.pos}</small>
-                    </div>
-                </div>`;
+
+            const item = document.createElement("div");
+            item.className = `score-item ${classeAtivo}`;
+            item.style.cssText = estiloFim;
+
+            const pawn = document.createElement("span");
+            pawn.className = "pawn-icon";
+            pawn.style.background = coresHex[j.id];
+
+            const info = document.createElement("div");
+            info.className = "score-info";
+
+            const nomeEl = document.createElement("b");
+            nomeEl.className = "score-name";
+            nomeEl.style.color = isAtivo ? 'var(--destaque-cor)' : '#fff';
+            nomeEl.textContent = `P${j.id + 1}: ${j.nome}`;
+
+            const subEl = document.createElement("small");
+            subEl.textContent = `${facao} | Casa: ${j.pos}`;
+
+            info.appendChild(nomeEl);
+            info.appendChild(subEl);
+            item.appendChild(pawn);
+            item.appendChild(info);
+            score.appendChild(item);
         });
+
+        // Atualiza o indicador compacto de vez junto ao botão de dado
+        const ativo = jogadores[turnoAtual];
+        const turnDot = document.getElementById("turn-dot");
+        const turnText = document.getElementById("turn-text");
+        if (ativo && turnDot && turnText) {
+            turnDot.style.background = coresHex[ativo.id];
+            turnText.textContent = ativo.terminou
+                ? "Partida concluída"
+                : `Vez de: ${ativo.nome}`;
+        }
     }
 
     function logAction(texto) {
@@ -374,20 +1337,34 @@
         entry.className = "log-entry";
         entry.innerHTML = texto;
         log.prepend(entry);
-        while(log.children.length > 6) log.removeChild(log.lastChild);
+        while (log.children.length > 6) log.removeChild(log.lastChild);
     }
 
     function atualizarPosicoes() {
         document.querySelectorAll('.player-token').forEach(p => p.remove());
-        jogadores.forEach(j => {
+        jogadores.forEach((j, index) => {
             const casaDiv = document.getElementById(`casa-${j.pos}`);
-            if(casaDiv) {
+            if (casaDiv) {
+                const { linha, col } = calcularCoordenadasCasa(j.pos);
                 const pDiv = document.createElement("div");
-                pDiv.className = `player-token p${j.id + 1}`;
+                const isAtivo = (index === turnoAtual && !j.terminou);
+                pDiv.className = `player-token p${j.id + 1}${isAtivo ? " active-token" : ""}`;
+
+                // Número identificador dentro do peão (visível em dispositivos móveis)
+                const numSpan = document.createElement("span");
+                numSpan.className = "token-num";
+                numSpan.textContent = j.id + 1;
+                pDiv.appendChild(numSpan);
+
+                // Rótulo de nome com ajuste automático para nunca cortar nas bordas
                 const label = document.createElement("div");
                 label.className = "player-name-label";
-                label.innerText = j.nome;
+                if (linha === 9) label.classList.add("label-bottom");
+                if (col <= 1) label.classList.add("label-left");
+                else if (col >= 8) label.classList.add("label-right");
+                label.textContent = j.nome;
                 pDiv.appendChild(label);
+
                 casaDiv.appendChild(pDiv);
             }
         });
@@ -397,7 +1374,7 @@
     // Lógica de Movimentação Passo a Passo
     function animarMovimento(j, destino, callback) {
         if (j.pos === destino) {
-            if (callback) setTimeout(callback, 800); // Delay especial de 0.8s na casa
+            if (callback) setTimeout(callback, 800);
             return;
         }
         const direcao = j.pos < destino ? 1 : -1;
@@ -413,15 +1390,21 @@
     }
 
     function rolarDado() {
-        if(!jogando) return;
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!jogando) return;
+        obterAudioCtx();
         document.getElementById("btnDado").disabled = true;
         
         const dado = Math.floor(Math.random() * 6) + 1;
         const j = jogadores[turnoAtual];
         
-        document.getElementById("dice-result").innerText = dado;
-        logAction(`<span class="log-highlight">${j.nome}</span> tirou ${dado}.`);
+        const diceEl = document.getElementById("dice-result");
+        diceEl.classList.remove("rolling");
+        void diceEl.offsetWidth; // Reinicia a animação CSS do dado
+        diceEl.textContent = dado;
+        diceEl.classList.add("rolling");
+
+        const nomeSeguro = escaparHTML(j.nome);
+        logAction(`<span class="log-highlight">${nomeSeguro}</span> tirou ${dado}.`);
         
         const destino = Math.min(j.pos + dado, totalCasas);
         
@@ -431,15 +1414,21 @@
         });
     }
 
+    function escaparHTML(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
     function verificarCasa(j) {
         const casa = mapaCasas[j.pos];
-        if(!casa) {
+        if (!casa) {
             passarTurno();
             return;
         }
 
-        if(casa.tipo === "rac") {
-            if(j.fac === 'rac') {
+        if (casa.tipo === "rac") {
+            if (j.fac === 'rac') {
                 tocarSom('positivo');
                 const ev = sacarCarta('bonusRac');
                 mostrarModal("Bônus Racionalista", `${ev.desc}<br><br><b>Avança ${ev.avanca} casas.</b>`, () => moverExtra(j, ev.avanca));
@@ -449,8 +1438,8 @@
                 mostrarModal("Armadilha Racionalista", `${ev.desc}<br><br><b>Volta ${ev.recuo} casas.</b>`, () => moverExtra(j, -ev.recuo));
             }
         } 
-        else if(casa.tipo === "emp") {
-            if(j.fac === 'emp') {
+        else if (casa.tipo === "emp") {
+            if (j.fac === 'emp') {
                 tocarSom('positivo');
                 const ev = sacarCarta('bonusEmp');
                 mostrarModal("Bônus Empirista", `${ev.desc}<br><br><b>Avança ${ev.avanca} casas.</b>`, () => moverExtra(j, ev.avanca));
@@ -460,7 +1449,7 @@
                 mostrarModal("Armadilha Empirista", `${ev.desc}<br><br><b>Volta ${ev.recuo} casas.</b>`, () => moverExtra(j, -ev.recuo));
             }
         }
-        else if(casa.tipo === "perg") {
+        else if (casa.tipo === "perg") {
             fazerPergunta(j);
         }
     }
@@ -468,10 +1457,10 @@
     function moverExtra(j, qtde) {
         const destino = Math.max(1, Math.min(j.pos + qtde, totalCasas));
         const acaoTxt = qtde > 0 ? `avançou para a casa ${destino}` : `voltou para a casa ${destino}`;
-        logAction(`<span class="log-highlight">${j.nome}</span> ${acaoTxt} pela ação especial.`);
+        logAction(`<span class="log-highlight">${escaparHTML(j.nome)}</span> ${acaoTxt} pela ação especial.`);
         
         animarMovimento(j, destino, () => {
-            if(j.pos >= totalCasas) vitoria(j);
+            if (j.pos >= totalCasas) vitoria(j);
             else passarTurno();
         });
     }
@@ -483,11 +1472,11 @@
             limit++;
         } while (jogadores[turnoAtual].terminou && limit < jogadores.length);
 
-        if (jogadores[turnoAtual].terminou) return; // Todos concluíram
+        if (jogadores[turnoAtual].terminou) return;
 
         document.getElementById("btnDado").disabled = false;
-        document.getElementById("dice-result").innerText = "🎲";
-        atualizarPlacar();
+        document.getElementById("dice-result").textContent = "🎲";
+        atualizarPosicoes();
     }
 
     function fazerPergunta(j) {
@@ -513,7 +1502,7 @@
         btnOk.style.display = "block";
         btnOk.innerText = "Continuar";
         
-        if(escolhida === certa) {
+        if (escolhida === certa) {
             tocarSom('positivo');
             document.getElementById("modal-titulo").innerText = "Resposta Correta!";
             document.getElementById("modal-texto").innerHTML = "Excelente demonstração de conhecimento.<br><b>Avança 3 casas!</b>";
@@ -536,7 +1525,7 @@
         btnOk.innerText = "Continuar";
         btnOk.onclick = () => { 
             fecharModal(); 
-            if(acaoCallback) acaoCallback(); 
+            if (acaoCallback) acaoCallback(); 
         };
         document.getElementById("modal-geral").style.display = "flex";
     }
@@ -550,16 +1539,16 @@
         jogando = false;
         j.terminou = true;
         tocarSom('positivo');
-        logAction(`🏆 <span class="log-highlight">${j.nome}</span> atingiu a meta!`);
+        logAction(`🏆 <span class="log-highlight">${escaparHTML(j.nome)}</span> atingiu a meta!`);
         
         const ativos = jogadores.filter(p => !p.terminou).length;
         
         document.getElementById("modal-titulo").innerText = "🎉 OBJETIVO ALCANÇADO! 🎉";
-        document.getElementById("modal-texto").innerHTML = `Parabéns, ${j.nome}!<br>Você consolidou o saber e concluiu a Jornada!`;
+        document.getElementById("modal-texto").innerHTML = `Parabéns, ${escaparHTML(j.nome)}!<br>Você consolidou o saber e concluiu a Jornada!`;
         
         let botoes = "";
         if (ativos > 0) {
-            botoes += `<button class="btn-opcao" onclick="continuarJogo()" style="text-align:center; background:#27ae60; border-color:#fff; margin-bottom:10px;">Jogadores Restantes (Continuar Jogo)</button><br>`;
+            botoes += `<button class="btn-opcao" onclick="continuarJogo()" style="text-align:center; background:#27ae60; border-color:#fff; margin-bottom:10px;">Jogadores Restantes (Continuar Jogo)</button>`;
         }
         botoes += `<button class="btn-opcao" onclick="reiniciarJogo()" style="text-align:center; background:#e74c3c; border-color:#fff;">🔄 Encerrar Jogo / Reiniciar</button>`;
         
@@ -584,26 +1573,49 @@
         document.getElementById("setup-screen").style.display = "flex";
         
         document.getElementById("btnDado").disabled = false;
-        document.getElementById("dice-result").innerText = "🎲";
+        document.getElementById("dice-result").textContent = "🎲";
+        window.scrollTo({ top: 0, behavior: "auto" });
     }
 
-    let musicaLigada = false;
     function toggleMusic() {
         const bgMusic = document.getElementById("bg-music");
         const btn = document.getElementById("btnMusic");
-        if(musicaLigada) {
+        if (musicaLigada) {
             bgMusic.pause();
-            btn.innerText = "🔊 Tocar Música";
+            btn.innerText = "🔇 Tocar Música";
+            musicaLigada = false;
         } else {
-            bgMusic.play();
-            btn.innerText = "🔊 Pausar Música";
+            bgMusic.play().then(() => {
+                btn.innerText = "🔊 Pausar Música";
+                musicaLigada = true;
+            }).catch(() => {
+                mostrarToast("Não foi possível iniciar o áudio automaticamente neste navegador.");
+            });
         }
-        musicaLigada = !musicaLigada;
     }
 
     function toggleFullscreen() {
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => console.log(e));
-        else if (document.exitFullscreen) document.exitFullscreen();
+        const el = document.documentElement;
+        const isFull = document.fullscreenElement || document.webkitFullscreenElement;
+        try {
+            if (!isFull) {
+                if (el.requestFullscreen) {
+                    el.requestFullscreen().catch(() => mostrarToast("Tela cheia não disponível neste navegador."));
+                } else if (el.webkitRequestFullscreen) {
+                    el.webkitRequestFullscreen();
+                } else {
+                    mostrarToast("Tela cheia não é suportada neste navegador móvel.");
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        } catch (err) {
+            mostrarToast("Não foi possível alternar o modo tela cheia.");
+        }
     }
 </script>
 </body>
