@@ -1,0 +1,4136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Super Museu das Ideias — Aventura de Estética</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f152e;
+    --panel: #192142;
+    --ink: #eef2ff;
+    --mut: #a7b1d6;
+    --gold: #ffd84d;
+    --ok: #38e59c;
+    --bad: #ff5c77;
+    --line: #323f73;
+    --pipe: #20b83e;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: radial-gradient(circle at top, #1b2754 0%, #0b1024 72%);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px 18px;
+    gap: 8px;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* =========================================================
+     CABEÇALHO E HUD EXTERNO
+     ========================================================= */
+  .topbar {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: rgba(20, 27, 56, 0.92);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 9px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #ffe05d 0%, #e59b00 100%);
+    color: #1a1426;
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+    box-shadow: 0 3px 0 #7a4c00;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    margin: 0 0 2px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(0.68rem, 2.2vw, 0.9rem);
+    color: var(--gold);
+    text-shadow: 2px 2px 0 #090c1a;
+    line-height: 1.3;
+  }
+
+  .subtitle {
+    font-size: 0.78rem;
+    color: var(--mut);
+    font-weight: 600;
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    background: #101630;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .icon-btn {
+    background: #101630;
+    color: var(--ink);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s, background 0.15s, transform 0.08s;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--gold);
+  }
+
+  .icon-btn:active {
+    transform: translateY(1px);
+  }
+
+  .icon-btn.active {
+    border-color: var(--ok);
+    background: rgba(56, 229, 156, 0.14);
+    color: #c8ffe7;
+  }
+
+  #tip-bar {
+    width: 100%;
+    max-width: 820px;
+    background: rgba(16, 22, 48, 0.88);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 14px;
+    text-align: center;
+    font-size: 0.86rem;
+    color: #dce4ff;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.35;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  #tip-bar strong {
+    color: var(--gold);
+  }
+
+  #tip-bar.toast-active {
+    border-color: var(--gold);
+    background: rgba(255, 216, 77, 0.14);
+    color: #fff8d6;
+  }
+
+  /* =========================================================
+     SHELL DO JOGO, HUD DA FASE (FORA DO CANVAS) E TELA CHEIA
+     ========================================================= */
+  #game-shell {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #fs-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(16, 22, 48, 0.96);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 4px 10px;
+    flex-shrink: 0;
+  }
+
+  .fs-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  #fs-tip {
+    color: #dce4ff;
+    font-weight: 600;
+    font-size: 0.74rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #fs-tip strong {
+    color: var(--gold);
+  }
+
+  .fs-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  #play-area {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #stage-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 3px solid var(--line);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    background: #0d1226;
+  }
+
+  canvas#cv {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    display: block;
+    image-rendering: pixelated;
+    touch-action: none;
+  }
+
+  #stage-hud {
+    width: 100%;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: rgba(16, 22, 48, 0.94);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 6px 10px;
+    flex-shrink: 0;
+  }
+
+  #stage-hud.on {
+    display: flex;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .stage-chip {
+    background: #101630;
+    border: 1.5px solid var(--gold);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .stage-mini-btn {
+    background: rgba(26, 36, 76, 0.95);
+    color: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .stage-mini-btn:hover {
+    border-color: var(--gold);
+  }
+
+  .stage-mini-btn.easy-on {
+    background: rgba(56, 229, 156, 0.25);
+    border-color: var(--ok);
+    color: #b7ffdf;
+  }
+
+  /* =========================================================
+     CONTROLES TOUCH / BOTÕES EXTERNOS
+     ========================================================= */
+  #pad {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 2px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pad-cluster {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .ctrl-btn {
+    min-width: 60px;
+    min-height: 52px;
+    padding: 8px 16px;
+    border-radius: 14px;
+    border: 2px solid #415294;
+    background: linear-gradient(180deg, #2a376e 0%, #1a234a 100%);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0d1229;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+    transition: transform 0.06s, box-shadow 0.06s;
+  }
+
+  .ctrl-btn:active,
+  .ctrl-btn.pressed {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0d1229;
+  }
+
+  .ctrl-btn.jump-btn {
+    background: linear-gradient(180deg, #ff5454 0%, #c81d25 100%);
+    border-color: #ff9999;
+    box-shadow: 0 4px 0 #6e0c10;
+  }
+
+  .ctrl-btn.pipe-btn {
+    background: linear-gradient(180deg, #28c949 0%, #15852c 100%);
+    border-color: #79f290;
+    box-shadow: 0 4px 0 #0b4a17;
+  }
+
+  .ctrl-btn.talk-btn {
+    background: linear-gradient(180deg, #ffe05d 0%, #e59b00 100%);
+    color: #191324;
+    border-color: #fff3b0;
+    box-shadow: 0 4px 0 #7a4c00;
+  }
+
+  .keys-hint {
+    width: 100%;
+    max-width: 820px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--mut);
+    margin-top: 2px;
+  }
+
+  kbd {
+    background: #1a234a;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #eef2ff;
+  }
+
+  /* =========================================================
+     MODAIS (EXPLICAÇÃO, QUIZ, MAPA E FINAL)
+     ========================================================= */
+  #modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 9, 22, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    z-index: 20;
+  }
+
+  #modal.on {
+    display: flex;
+  }
+
+  #card {
+    background: linear-gradient(180deg, #1d264c 0%, #141a35 100%);
+    color: var(--ink);
+    border: 3px solid var(--gold);
+    border-radius: 18px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  }
+
+  .modal-tag {
+    display: inline-block;
+    background: rgba(255, 216, 77, 0.16);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  #card h2 {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  #card .who {
+    font-size: 0.85rem;
+    color: var(--mut);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  #card p {
+    margin: 8px 0;
+    line-height: 1.55;
+    font-size: 0.96rem;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .btn {
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    border: 2px solid var(--line);
+    background: #101630;
+    color: var(--ink);
+    border-radius: 12px;
+    min-height: 46px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: transform 0.08s, border-color 0.15s, background 0.15s;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--gold);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.72;
+    cursor: default;
+  }
+
+  .btn.go {
+    background: linear-gradient(180deg, #ffe05d 0%, #e59b00 100%);
+    color: #191324;
+    border-color: #fff3b0;
+    box-shadow: 0 3px 0 #7a4c00;
+  }
+
+  .btn.pipe-go {
+    background: linear-gradient(180deg, #28c949 0%, #15852c 100%);
+    color: #fff;
+    border-color: #79f290;
+    box-shadow: 0 3px 0 #0b4a17;
+  }
+
+  .btn.opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 8px 0;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .btn.opt.ok {
+    border-color: var(--ok);
+    background: rgba(56, 229, 156, 0.2);
+    color: #d8ffef;
+  }
+
+  .btn.opt.no {
+    border-color: var(--bad);
+    background: rgba(255, 92, 119, 0.18);
+    color: #ffd6de;
+  }
+
+  .fb {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    padding: 10px 12px;
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .fb.ok {
+    border-left-color: var(--ok);
+    background: rgba(56, 229, 156, 0.12);
+  }
+
+  .fb.no {
+    border-left-color: var(--bad);
+    background: rgba(255, 92, 119, 0.12);
+  }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .concept-item {
+    text-align: left;
+    background: #101630;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s, transform 0.08s;
+  }
+
+  .concept-item:hover {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+  }
+
+  .concept-item.done {
+    border-color: var(--ok);
+    background: rgba(56, 229, 156, 0.12);
+  }
+
+  .ci-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .ci-name {
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .ci-who {
+    font-size: 0.74rem;
+    color: var(--mut);
+    margin-top: 2px;
+  }
+
+  .discuss-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(16, 22, 48, 0.8);
+    border: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+
+  .discuss-box ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  /* =========================================================
+     TELA INICIAL (NOME + ESCOLHA DE COR DO BONEQUINHO)
+     ========================================================= */
+  #start-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top, rgba(35, 52, 118, 0.96) 0%, rgba(10, 14, 30, 0.98) 72%);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 30;
+  }
+
+  #start-overlay.hidden {
+    display: none;
+  }
+
+  .start-card {
+    background: linear-gradient(180deg, #1e274d 0%, #141a34 100%);
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 22px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    text-align: center;
+  }
+
+  .start-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(0.86rem, 3vw, 1.12rem);
+    color: var(--gold);
+    text-shadow: 3px 3px 0 #090c1a;
+    line-height: 1.5;
+    margin: 0 0 6px;
+  }
+
+  .start-sub {
+    font-size: 0.88rem;
+    color: var(--mut);
+    margin: 0 0 16px;
+  }
+
+  .avatar-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  canvas#avatar-preview {
+    width: 96px;
+    height: 96px;
+    border-radius: 16px;
+    border: 3px solid var(--line);
+    background: linear-gradient(180deg, #5691ff 0%, #8ec5ff 68%, #5fb830 68%, #5fb830 76%, #c84c0c 76%);
+    image-rendering: pixelated;
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .form-label {
+    display: block;
+    text-align: left;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #dbe2ff;
+    margin-bottom: 6px;
+  }
+
+  .name-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--line);
+    background: #0e1329;
+    color: #fff;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    outline: none;
+    margin-bottom: 14px;
+    transition: border-color 0.15s;
+  }
+
+  .name-input:focus {
+    border-color: var(--gold);
+  }
+
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .color-swatch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 2px solid var(--line);
+    background: #121730;
+    color: #edf0ff;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s, border-color 0.15s, background 0.15s;
+  }
+
+  .color-swatch:hover {
+    border-color: var(--gold);
+  }
+
+  .color-swatch.selected {
+    border-color: var(--gold);
+    background: rgba(247, 201, 72, 0.18);
+    box-shadow: 0 0 0 2px rgba(247, 201, 72, 0.3);
+  }
+
+  .swatch-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  /* =========================================================
+     COMPROVANTE / PRÊMIO FINAL (PARA PRINTAR)
+     ========================================================= */
+  .prize-ticket {
+    background: linear-gradient(145deg, #141c3c 0%, #1d2852 55%, #121833 100%);
+    border: 3px solid var(--gold);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin: 4px 0 12px;
+    box-shadow: inset 0 0 24px rgba(247, 201, 72, 0.14);
+    text-align: center;
+  }
+
+  .prize-print-banner {
+    background: linear-gradient(90deg, #ffd84d, #ffaa00);
+    color: #191426;
+    font-weight: 800;
+    font-size: 0.84rem;
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 0 #7a4c00;
+  }
+
+  .prize-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  canvas.prize-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 14px;
+    border: 2px solid var(--gold);
+    background: linear-gradient(180deg, #4b86ff 0%, #8ec5ff 68%, #5fb830 68%, #c84c0c 78%);
+    image-rendering: pixelated;
+  }
+
+  .prize-meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+    text-align: left;
+  }
+
+  .prize-stat {
+    background: rgba(9, 13, 28, 0.72);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+
+  .prize-stat span {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--mut);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .prize-stat strong {
+    display: block;
+    font-size: 0.88rem;
+    color: #fff;
+    margin-top: 2px;
+  }
+
+  .prize-reward-box {
+    background: rgba(56, 229, 156, 0.12);
+    border: 1px solid var(--ok);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #e9fff5;
+  }
+
+  .prize-qr-wrap {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .prize-qr-wrap img {
+    width: 148px;
+    height: 148px;
+    border-radius: 12px;
+    border: 3px solid #fff;
+    background: #fff;
+    padding: 4px;
+  }
+
+  .prize-code {
+    font-family: monospace;
+    font-size: 0.74rem;
+    color: var(--mut);
+    margin-top: 8px;
+  }
+
+  /* =========================================================
+     MODO TELA CHEIA (RETRATO E PAISAGEM SEM COBRIR O CENÁRIO)
+     ========================================================= */
+  body.is-fullscreen {
+    overflow: hidden;
+    padding: 0;
+  }
+
+  body.is-fullscreen .topbar,
+  body.is-fullscreen #tip-bar,
+  body.is-fullscreen .keys-hint {
+    display: none;
+  }
+
+  body.is-fullscreen #game-shell {
+    position: fixed;
+    inset: 0;
+    max-width: none;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 15;
+    background: #0a0f22;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px)
+             calc(env(safe-area-inset-right, 0px) + 8px)
+             calc(env(safe-area-inset-bottom, 0px) + 8px)
+             calc(env(safe-area-inset-left, 0px) + 8px);
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  body.is-fullscreen #fs-bar {
+    display: flex;
+  }
+
+  body.is-fullscreen #play-area {
+    flex: 1;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+  }
+
+  body.is-fullscreen #stage-wrap {
+    width: auto;
+    max-width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    border-width: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  body.is-fullscreen canvas#cv {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  body.is-fullscreen #pad {
+    flex-shrink: 0;
+    padding: 4px 2px 0;
+  }
+
+  /* Em Tela Cheia na horizontal (celular deitado): controles nas laterais, canvas 100% livre no centro */
+  @media (orientation: landscape) and (max-height: 620px) {
+    body.is-fullscreen #play-area {
+      display: grid;
+      grid-template-columns: minmax(112px, 1fr) auto minmax(112px, 1fr);
+      align-items: center;
+      justify-items: center;
+      gap: 8px;
+    }
+
+    body.is-fullscreen #stage-wrap {
+      grid-column: 2;
+      height: 100%;
+      width: auto;
+      max-width: calc(100vw - 252px);
+    }
+
+    body.is-fullscreen #pad {
+      display: contents;
+    }
+
+    body.is-fullscreen .pad-left {
+      grid-column: 1;
+      grid-row: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      max-width: 146px;
+    }
+
+    body.is-fullscreen .pad-left .pipe-btn {
+      grid-column: 1 / -1;
+    }
+
+    body.is-fullscreen .pad-right {
+      grid-column: 3;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 10px;
+      width: 100%;
+      max-width: 132px;
+    }
+
+    body.is-fullscreen .ctrl-btn {
+      width: 100%;
+      min-width: 0;
+      min-height: 54px;
+      padding: 8px 6px;
+      font-size: 0.88rem;
+    }
+
+    body.is-fullscreen .jump-btn {
+      min-height: 64px;
+      font-size: 0.94rem;
+    }
+  }
+
+  /* Otimização para telas de celular em modo normal (retrato) */
+  @media (max-width: 640px) {
+    body {
+      padding: 6px 6px 12px;
+      gap: 6px;
+    }
+
+    .topbar {
+      padding: 7px 10px;
+      border-radius: 12px;
+      gap: 6px;
+    }
+
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      font-size: 1rem;
+      border-radius: 9px;
+    }
+
+    .brand h1 {
+      font-size: 0.66rem;
+      margin-bottom: 1px;
+    }
+
+    .subtitle {
+      font-size: 0.7rem;
+    }
+
+    .hud-actions {
+      width: 100%;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .pill {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+
+    .icon-btn {
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      border-radius: 9px;
+    }
+
+    #tip-bar {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      min-height: 32px;
+      border-radius: 10px;
+    }
+
+    #stage-hud {
+      padding: 5px 8px;
+      border-radius: 10px;
+    }
+
+    .stage-chip {
+      font-size: 0.7rem;
+      padding: 3px 7px;
+    }
+
+    .stage-mini-btn {
+      font-size: 0.7rem;
+      padding: 4px 7px;
+    }
+
+    #stage-wrap {
+      border-radius: 12px;
+      border-width: 2px;
+    }
+
+    #pad {
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .pad-cluster {
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .pad-left {
+      flex: 1.25;
+    }
+
+    .pad-right {
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      min-width: 44px;
+      min-height: 54px;
+      padding: 6px 6px;
+      font-size: 0.8rem;
+      border-radius: 12px;
+    }
+
+    .dpad-dir {
+      font-size: 1.15rem;
+    }
+
+    .keys-hint {
+      display: none;
+    }
+
+    #card {
+      padding: 15px;
+    }
+
+    .color-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .prize-meta {
+      grid-template-columns: 1fr;
+    }
+  }
+  .credits-footer {
+  width: 100%;
+  max-width: 820px;
+  margin-top: auto;
+  padding: 10px;
+  color: var(--mut);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+body.is-fullscreen .credits-footer {
+  display: none;
+}
+</style>
+</head>
+<body>
+
+  <!-- CABEÇALHO E HUD EXTERNO -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">★</div>
+      <div>
+        <h1>SUPER MUSEU DAS IDEIAS</h1>
+        <div class="subtitle" id="player-subtitle">Aventura de Estética • Filosofia</div>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <div class="pill" id="hud-concepts">★ 0/9</div>
+      <div class="pill" id="hud-coins">🪙 0</div>
+      <button class="icon-btn" id="btn-map" title="Ver conceitos e viajar para estações">🗺️ Mapa</button>
+      <button class="icon-btn active" id="btn-audio" title="Ativar/Desativar música 8-bit (M)">🔊 Som</button>
+      <button class="icon-btn" id="btn-fs" title="Alternar Tela Cheia (F)">⛶ Tela Cheia</button>
+    </div>
+  </header>
+
+  <!-- BARRA DE DICAS CONTEXTUAIS -->
+  <div id="tip-bar">Colete <strong>moedas douradas 🪙</strong>, entre nos canos e vença os desafios filosóficos!</div>
+
+  <!-- CONTAINER DO JOGO (SUPORTA TELA CHEIA SEM SOBREPOR TEXTOS AO CENÁRIO) -->
+  <div id="game-shell">
+    <!-- Barra superior compacta exibida no modo Tela Cheia -->
+    <div id="fs-bar">
+      <div class="fs-stats">
+        <span id="fs-concepts">★ 0/9</span>
+        <span id="fs-coins">🪙 0</span>
+        <span id="fs-tip"></span>
+      </div>
+      <div class="fs-actions">
+        <button class="stage-mini-btn" id="fs-btn-map" title="Abrir Mapa">🗺️</button>
+        <button class="stage-mini-btn" id="fs-btn-audio" title="Ligar/Desligar Som">🔊</button>
+        <button class="stage-mini-btn" id="fs-btn-exit" title="Sair da Tela Cheia">✕ Sair</button>
+      </div>
+    </div>
+
+    <!-- HUD da fase fora do canvas para nunca atrapalhar a visão do bonequinho -->
+    <div id="stage-hud">
+      <div class="hud-group">
+        <div class="stage-chip" id="hud-stage-name">1-1</div>
+        <div class="stage-chip" id="hud-stage-goal">0/5</div>
+      </div>
+      <div class="hud-group">
+        <button class="stage-mini-btn" id="btn-easy" title="Ativar Modo Fácil (pontes seguras e sem dano)">🛡️ Fácil: OFF</button>
+        <button class="stage-mini-btn" id="btn-exit-stage" title="Voltar ao Museu Principal">↩ Sair</button>
+      </div>
+    </div>
+
+    <!-- Área de jogo + controles ergonômicos -->
+    <div id="play-area">
+      <div id="stage-wrap">
+        <canvas id="cv" width="640" height="360" aria-label="Jogo Super Museu das Ideias"></canvas>
+      </div>
+
+      <!-- CONTROLES TOUCH / MOUSE -->
+      <div id="pad" aria-label="Controles do jogo">
+        <div class="pad-cluster pad-left" id="dpad-move">
+          <button class="ctrl-btn dpad-dir" data-key="left" aria-label="Andar para a esquerda">◀</button>
+          <button class="ctrl-btn dpad-dir" data-key="right" aria-label="Andar para a direita">▶</button>
+          <button class="ctrl-btn pipe-btn" data-key="down" aria-label="Entrar no cano">↓ Cano</button>
+        </div>
+        <div class="pad-cluster pad-right">
+          <button class="ctrl-btn talk-btn" id="btn-talk" aria-label="Falar ou interagir">💬 Interagir</button>
+          <button class="ctrl-btn jump-btn" data-key="jump" aria-label="Pular">⬆ Pular</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="keys-hint">
+    Teclado: <kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> andar • <kbd>Espaço</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> pular • <kbd>↓</kbd> / <kbd>S</kbd> cano • <kbd>E</kbd> interagir • <kbd>M</kbd> som • <kbd>F</kbd> tela cheia
+  </div>
+
+  <!-- TELA INICIAL (PERSONALIZAÇÃO DO JOGADOR) -->
+  <div id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title-el">
+    <div class="start-card">
+      <h2 class="start-title" id="start-title-el">SUPER MUSEU DAS IDEIAS</h2>
+      <p class="start-sub">Vire o celular e ative tela cheia para melhor experiência!<br><br>Personalize seu aventureiro de Filosofia para começar!</p>
+
+      <div class="avatar-stage">
+        <canvas id="avatar-preview" width="96" height="96" aria-label="Prévia do personagem"></canvas>
+      </div>
+
+      <label class="form-label" for="player-name-input">Seu nome (aparecerá no prêmio final):</label>
+      <input type="text" id="player-name-input" class="name-input" placeholder="Digite seu nome ou apelido..." maxlength="26" autocomplete="off">
+
+      <span class="form-label">Escolha a cor do seu personagem:</span>
+      <div class="color-grid" id="color-picker"></div>
+
+      <button class="btn go" id="btn-start-game" style="width:100%; font-size:1rem;">▶ Começar Aventura!</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE EXPLICAÇÃO, QUIZ, MAPA E PRÊMIO -->
+  <div id="modal">
+    <div id="card" role="dialog" aria-modal="true" aria-live="polite"></div>
+  </div>
+
+<footer class="credits-footer">
+  Desenvolvido pelo
+  <strong>
+    <a href="https://instagram.com/marcoasf_"
+       target="_blank"
+       rel="noopener noreferrer">
+      Professor Marco Antonio da Silva Filho
+    </a>
+  </strong>
+  com auxílio de IA.
+</footer>
+<script>
+/* ============================================================================
+   ⚙️ CONFIGURAÇÕES DO PROFESSOR — PRÊMIO FINAL (PERSONALIZE AQUI!)
+   ============================================================================
+   Professor(a), você pode editar facilmente os campos abaixo para customizar
+   a tela de comprovante que o aluno vai printar após trocar todas as moedas
+   no Castelo da Eternidade:
+
+   1. tituloPremio:
+      Título principal exibido no cartão do prêmio.
+   2. mensagemParabens:
+      Mensagem de parabenização exibida junto com o nome do(a) estudante.
+   3. descricaoPremio:
+      Especifique qual é o prêmio real da turma!
+      Ex.: "Vale 1,0 ponto extra em Filosofia!", "Vale um chocolate!", etc.
+   4. linkPremioUrl e linkPremioTexto:
+      (Opcional) Se quiser exibir um botão clicável com link (Google Forms,
+      certificado, vídeo ou atividade bônus), coloque a URL em linkPremioUrl.
+      Deixe '' (vazio) se não quiser mostrar o botão de link.
+   5. qrCodeConteudo:
+      (Opcional) Cole um link ou texto aqui para gerar automaticamente um
+      QR Code na tela do prêmio (ex.: 'https://forms.gle/seu-link').
+      Deixe '' (vazio) para não exibir QR Code.
+   6. qrCodeImagemUrl:
+      (Opcional) Se preferir usar sua própria imagem de QR Code (um arquivo
+      como 'meu-qrcode.png' na mesma pasta ou uma URL de imagem), cole aqui.
+      Se preenchido, tem prioridade sobre qrCodeConteudo.
+   7. qrCodeLegenda:
+      Texto curto exibido logo abaixo do QR Code.
+   ============================================================================ */
+const CONFIG_PREMIO_PROFESSOR = {
+  tituloPremio: '🏆 PRÊMIO DO CASTELO DA ETERNIDADE',
+  mensagemParabens: 'Parabéns pela conquista! Você superou os desafios, coletou moedas e dominou os conceitos de Estética do Museu das Ideias.',
+  descricaoPremio: '🎁 Recompensa desbloqueada! Apresente este print ao professor para receber o seu prêmio.',
+  linkPremioUrl: '',       // Ex.: 'https://forms.gle/SEU-LINK-AQUI'
+  linkPremioTexto: '🔗 Abrir link do prêmio',
+  qrCodeConteudo: '',      // Ex.: 'https://seusite.com/premio' (gera QR Code automático)
+  qrCodeImagemUrl: '',     // Ex.: 'qrcode-premio.png' (usa imagem própria de QR Code)
+  qrCodeLegenda: 'Aponte a câmera para acessar o prêmio'
+};
+
+/* ============================================================================
+   1. PALETAS DE CORES E CONTEÚDO FILOSÓFICO DAS ESTAÇÕES
+   ============================================================================ */
+const PLAYER_COLORS = [
+  { id: 'red',    name: 'Clássico',  hat: '#e52521', shirt: '#e52521', overalls: '#2552e0', accent: '#ffd84d', boots: '#5a3308' },
+  { id: 'green',  name: 'Esmeralda', hat: '#1fb83e', shirt: '#1fb83e', overalls: '#2045b8', accent: '#ffd84d', boots: '#4a2b0a' },
+  { id: 'pink',   name: 'Real',      hat: '#ff4f9a', shirt: '#ff4f9a', overalls: '#7b2cbf', accent: '#ffe066', boots: '#542344' },
+  { id: 'purple', name: 'Místico',   hat: '#8f3dd9', shirt: '#ffd84d', overalls: '#5b1e9c', accent: '#ffffff', boots: '#2f1942' },
+  { id: 'orange', name: 'Solar',     hat: '#ff7b00', shirt: '#ff7b00', overalls: '#0f8b9c', accent: '#fff08a', boots: '#5c2d06' },
+  { id: 'cyan',   name: 'Estelar',   hat: '#23b5e8', shirt: '#23b5e8', overalls: '#1d2d6b', accent: '#7df592', boots: '#162040' }
+];
+
+const STATIONS = [
+  {
+    id: 0, code: '1-1', icon: '🧱', name: 'Sala dos Juízos', who: 'Guia do Museu',
+    reqCoins: 0,
+    stageTitle: 'Campina dos Juízos',
+    stageHint: 'Bata nos blocos ? e colete 5 Estrelas de Juízo para abrir o cano de saída!',
+    theme: 'meadow',
+    text: 'Estética, do grego, significa “perceptível pelos sentidos”. Juízo de fato diz o que a coisa é: “A parede é azul”. Juízo de valor avalia: pode ser moral (bom ou mau) ou estético (belo ou feio).',
+    q: 'Qual frase é um juízo de valor estético?',
+    opts: ['A parede da galeria é azul.', 'É errado colar na prova.', 'Este quadro é lindo.'],
+    ans: 2,
+    why: 'Belo e feio são avaliações estéticas. A primeira frase é um juízo de fato; a segunda é um juízo moral.'
+  },
+  {
+    id: 1, code: '1-2', icon: '🏛️', name: 'Debate da Beleza', who: 'Platão e David Hume',
+    reqCoins: 20,
+    stageTitle: 'Templo das Formas',
+    stageHint: 'Desvie das Plantas Piranha nos canos e colete 4 Cristais da Beleza!',
+    theme: 'temple',
+    text: '“Gosto não se discute?” Os filósofos discutem! Para Platão (visão idealista), a beleza é objetiva e ligada às formas ou ideias perfeitas. Para Hume (visão materialista-empirista), ela depende do gosto individual e da cultura.',
+    q: 'Para Hume, do que depende a beleza?',
+    opts: ['De formas perfeitas e eternas', 'Do gosto e da cultura', 'Do preço da obra'],
+    ans: 1,
+    why: 'Hume liga a beleza ao gosto individual e à influência da cultura. A teoria das formas eternas é de Platão.'
+  },
+  {
+    id: 2, code: '1-3', icon: '🔮', name: 'Sala de Kant', who: 'Immanuel Kant',
+    reqCoins: 40,
+    stageTitle: 'Nuvens da Imaginação',
+    stageHint: 'Atravesse o céu pelas plataformas móveis e colete 4 Gemas Estéticas!',
+    theme: 'sky',
+    text: 'Para Kant, o juízo estético é subjetivo, pois depende do prazer de cada um. Mas tem aspecto universal: sentidos e imaginação são comuns a todos os humanos. Por isso dizemos “isto é belo”, e não “é belo para mim”. O belo não tem um conceito racional.',
+    q: 'Por que dizemos “isto é belo” e não “é belo para mim”?',
+    opts: ['Porque a beleza tem uma fórmula racional exata', 'Porque sentidos e imaginação são comuns a todos os humanos', 'Porque o crítico decide por nós'],
+    ans: 1,
+    why: 'Nossa estrutura de sentidos e imaginação é compartilhada, e isso sustenta a pretensão de universalidade.'
+  },
+  {
+    id: 3, code: '1-4', icon: '🕰️', name: 'Relógio de Hegel', who: 'G. W. F. Hegel',
+    reqCoins: 60,
+    stageTitle: 'Engrenagens da História',
+    stageHint: 'Corra pelas pontes do tempo (elas caem!) e colete 4 Relógios Históricos!',
+    theme: 'clock',
+    text: 'Para Hegel, a beleza depende do momento histórico (isso não significa ser subjetiva a cada pessoa). A arte mostra a evolução do espírito humano; quando ele evolui, nossa percepção de arte também evolui. A beleza é uma construção histórico-social.',
+    q: 'O que significa a beleza ser histórica para Hegel?',
+    opts: ['Cada pessoa cria a sua própria beleza', 'Ela muda conforme a evolução histórico-social', 'Ela é igual em todas as épocas'],
+    ans: 1,
+    why: 'Histórica não é o mesmo que subjetiva a cada pessoa: é uma construção coletiva que evolui no tempo.'
+  },
+  {
+    id: 4, code: '1-5', icon: '🎵', name: 'Gramofone', who: 'Arthur Schopenhauer',
+    reqCoins: 80,
+    stageTitle: 'Noite da Melodia',
+    stageHint: 'Quique nos blocos musicais (♪) sobre as chamas do desejo e pegue 5 Notas!',
+    theme: 'music',
+    text: 'Para Schopenhauer, quando nossa vontade (o desejo) não é satisfeita, sofremos. A arte alivia esse sofrimento — principalmente a música — pois está livre das perturbações do querer e do desejar.',
+    q: 'Que papel Schopenhauer dá à arte?',
+    opts: ['Aliviar o sofrimento causado pelo desejo', 'Aumentar nossos desejos', 'Provar fatos científicos'],
+    ans: 0,
+    why: 'A arte, em especial a música, nos traz alívio e um descanso das perturbações do querer.'
+  },
+  {
+    id: 5, code: '1-6', icon: '🥫', name: 'Sala das Latas', who: 'Marcel Duchamp',
+    reqCoins: 100,
+    stageTitle: 'Subterrâneo da Galeria',
+    stageHint: 'Use o cano dourado interno para subir à sala secreta e resgatar 3 Obras do lixo!',
+    theme: 'underground',
+    text: 'Em 2024, um funcionário de museu na Holanda descartou por engano uma obra que parecia duas latas de cerveja vazias. Duchamp já havia exposto um urinol, “A Fonte”, em 1917. Uma teoria diz que algo é arte por sua relação com o mundo da arte: alguém o aprecia como arte.',
+    q: 'Qual é a dificuldade dessa teoria?',
+    opts: ['Ninguém nunca expôs um urinol', 'Não está claro quem pode aprovar o que é arte', 'A arte sempre precisa ser bela'],
+    ans: 1,
+    why: 'Críticos? Público? Museus? Definir quem pode aprovar o que é arte fica em aberto, assim como o papel do crítico.'
+  },
+  {
+    id: 6, code: '1-7', icon: '🙂', name: 'Quadro das Famílias', who: 'Ludwig Wittgenstein',
+    reqCoins: 120,
+    stageTitle: 'Jardim das Semelhanças',
+    stageHint: 'Siga o ritmo dos blocos alternantes (ciano/laranja) e colete 4 Formas!',
+    theme: 'geo',
+    text: 'Beleza não basta para definir arte: um pôr do sol é belo e não é arte. Wittgenstein propõe a “semelhança de família”: não há uma única propriedade comum a todos os membros, mas traços que se sobrepõem. Será que a arte é assim?',
+    q: 'O que é semelhança de família aplicada à arte?',
+    opts: ['Toda obra tem exatamente a mesma propriedade', 'Obras compartilham traços que se sobrepõem, sem um traço comum a todas', 'Só parentes do artista podem julgar'],
+    ans: 1,
+    why: 'Como nos rostos de formas diferentes: cada um divide traços com outros, sem que um único traço apareça em todos.'
+  },
+  {
+    id: 7, code: '1-8', icon: '🎨', name: 'Ateliê de Langer', who: 'Susanne K. Langer',
+    reqCoins: 130,
+    stageTitle: 'Ateliê Vivo',
+    stageHint: 'Domine esculturas estáticas e plataformas dinâmicas para pegar 5 Centelhas!',
+    theme: 'atelier',
+    text: 'Para Langer, arte é a prática de criar formas perceptíveis expressivas do sentimento humano. Prática: habilidade (trabalho) mais imaginação. Formas: estáticas (arquitetura, escultura) ou dinâmicas (música, dança).',
+    q: 'Qual é uma forma perceptível dinâmica?',
+    opts: ['Escultura', 'Arquitetura', 'Dança'],
+    ans: 2,
+    why: 'Música e dança acontecem no tempo, por isso são dinâmicas. Escultura e arquitetura são estáticas.'
+  },
+  {
+    id: 8, code: '1-9', icon: '🖼️', name: 'Galeria Social', who: 'György Lukács',
+    reqCoins: 150,
+    stageTitle: 'Cidade e Galeria',
+    stageHint: 'Bata nos 3 blocos-chave (OBRA, AUTOR e PÚBLICO) para abrir o cano final!',
+    theme: 'city',
+    text: 'Para Lukács, o artista é influenciado pelo contexto histórico-social e a arte não é um monólogo: precisa de repercussão. Obra, autor e público formam um sistema de influências recíprocas.',
+    q: 'Quais três elementos formam esse sistema?',
+    opts: ['Obra, autor e público', 'Tinta, tela e moldura', 'Museu, crítico e preço'],
+    ans: 0,
+    why: 'Um influencia os outros: o público reage à obra, que reflete o autor inserido em sua sociedade.'
+  }
+];
+
+const FINAL_STAGE = {
+  id: 9, code: 'FINAL', icon: '🌀', name: 'Portal da Eternidade', who: 'Hannah Arendt',
+  reqCoins: 0,
+  stageTitle: 'Castelo da Eternidade',
+  stageHint: 'Atravesse o castelo sobre a lava, desvie das barras de fogo e alcance o Portal!',
+  theme: 'castle',
+  text: 'Você reuniu todos os conceitos! Hannah Arendt diz que a arte proporciona um “pressentimento de imortalidade”: não da alma ou da vida, mas de algo imortal feito por mãos mortais, que ganha presença para ser visto, escutado e lido.',
+  q: 'O que Arendt quer dizer com isso?',
+  opts: ['Que a alma humana é imortal', 'Que obras feitas por mortais podem durar e ganhar presença no mundo', 'Que artistas nunca morrem'],
+  ans: 1,
+  why: 'Não é a imortalidade da alma nem da vida: é a permanência da obra de arte, feita por mãos mortais.'
+};
+
+// Dimensões do canvas e coordenadas no Museu Principal (Overworld)
+const CANVAS_W = 640;
+const CANVAS_H = 360;
+const GROUND_Y = 300;
+const OVERWORLD_W = 3480;
+
+STATIONS.forEach((s, i) => {
+  s.wx = 340 + i * 310;
+  s.pipeX = s.wx + 82;
+});
+FINAL_STAGE.wx = 3260;
+
+/* ============================================================================
+   2. MOTOR DE ÁUDIO CHIPTUNE 8-BIT (WEB AUDIO API — SEM URLs EXTERNAS)
+   ============================================================================ */
+const AudioEngine = (() => {
+  let ac = null;
+  let enabled = true;
+  let started = false;
+  let theme = 'overworld';
+  let stepIdx = 0;
+  let timer = null;
+
+  const NOTE_HZ = {
+    C3: 130.81, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.00, G3: 196.00, Ab3: 207.65, A3: 220.00, Bb3: 233.08, B3: 246.94,
+    C4: 261.63, Cs4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Ab4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
+    C5: 523.25, Cs5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, A5: 880.00, B5: 987.77, C6: 1046.50
+  };
+
+  const TRACKS = {
+    overworld: {
+      tempo: 150,
+      lead: [
+        'E5','E5',null,'E5',null,'C5','E5',null, 'G5',null,null,null,'G4',null,null,null,
+        'C5',null,null,'G4',null,null,'E4',null, null,'A4',null,'B4',null,'Bb4','A4',null,
+        'G4','E5','G5','A5',null,'F5','G5',null, 'E5',null,'C5','D5','B4',null,null,null,
+        'C5',null,'E5','G5',null,'A5','G5','E5', 'D5','F5','E5','D5','C5',null,null,null
+      ],
+      bass: [
+        'C3',null,'G3',null,'C3',null,'G3',null, 'G3',null,'D3',null,'G3',null,'B3',null,
+        'C3',null,'G3',null,'E3',null,'C3',null, 'F3',null,'C3',null,'D3',null,'G3',null,
+        'C3',null,'E3',null,'F3',null,'G3',null, 'C3',null,'A3',null,'G3',null,'G3',null,
+        'C3',null,'G3',null,'F3',null,'E3',null, 'D3',null,'G3',null,'C3',null,'G3',null
+      ]
+    },
+    sky: {
+      tempo: 168,
+      lead: [
+        'G5',null,'E5','C5','D5',null,'E5',null, 'A5',null,'G5','E5','D5',null,null,null,
+        'F5',null,'D5','B4','C5',null,'D5',null, 'E5','G5','C6','G5','E5',null,null,null
+      ],
+      bass: [
+        'C3','G3','E3','G3','C3','G3','E3','G3', 'F3','C4','A3','C4','G3','D3','B3','G3',
+        'D3','A3','F3','A3','G3','D3','B3','G3', 'C3','G3','E3','G3','C3',null,'G3',null
+      ]
+    },
+    underground: {
+      tempo: 145,
+      lead: [
+        'C4','C5','A3','A4','Bb3','Bb4',null,null, null,null,null,null,null,null,null,null,
+        'F3','F4','D3','D4','Eb3','Eb4',null,null, 'Eb4','D4','Cs4','C4',null,'G3',null,null
+      ],
+      bass: [
+        'C3',null,'C3',null,'G3',null,'C3',null, 'C3',null,'G3',null,'Bb3',null,'G3',null,
+        'F3',null,'F3',null,'C3',null,'F3',null, 'G3',null,'Fs3',null,'G3',null,'C3',null
+      ]
+    },
+    castle: {
+      tempo: 132,
+      lead: [
+        'D4','Eb4','D4','Fs4','D4','G4','D4','Fs4', 'D4','Eb4','D4','C4','D4',null,'A4',null,
+        'Bb4','A4','G4','Fs4','G4','A4','Bb4','G4', 'A4',null,'Fs4',null,'D4',null,null,null
+      ],
+      bass: [
+        'D3','D3','A3','D3','D3','D3','Bb3','A3', 'D3','D3','A3','D3','C3','C3','A3','G3',
+        'G3','G3','D3','G3','Eb3','Eb3','Bb3','G3', 'A3','A3','E3','A3','D3',null,'A3',null
+      ]
+    }
+  };
+
+  function ensureCtx() {
+    try {
+      if (!ac) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) ac = new Ctx();
+      }
+      if (ac && ac.state === 'suspended') ac.resume();
+    } catch (e) {}
+  }
+
+  function tone(freq, dur, type = 'square', vol = 0.055, delay = 0, slideTo = null) {
+    if (!enabled || !ac || !freq) return;
+    try {
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function tickMusic() {
+    if (!enabled || !ac) return;
+    const tr = TRACKS[theme] || TRACKS.overworld;
+    const len = tr.lead.length;
+    const i = stepIdx % len;
+    const leadNote = tr.lead[i];
+    const bassNote = tr.bass[i % tr.bass.length];
+    if (leadNote && NOTE_HZ[leadNote]) tone(NOTE_HZ[leadNote], tr.tempo / 1000 * 0.88, 'square', 0.036);
+    if (bassNote && NOTE_HZ[bassNote]) tone(NOTE_HZ[bassNote], tr.tempo / 1000 * 0.92, 'triangle', 0.065);
+    stepIdx++;
+  }
+
+  function startMusic() {
+    ensureCtx();
+    started = true;
+    stopLoopOnly();
+    if (!enabled) return;
+    const tr = TRACKS[theme] || TRACKS.overworld;
+    timer = setInterval(tickMusic, tr.tempo);
+  }
+
+  function stopLoopOnly() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function setTheme(nextTheme) {
+    if (theme === nextTheme) return;
+    theme = TRACKS[nextTheme] ? nextTheme : 'overworld';
+    stepIdx = 0;
+    if (started && enabled) startMusic();
+  }
+
+  function setEnabled(val) {
+    enabled = val;
+    if (enabled) startMusic();
+    else stopLoopOnly();
+  }
+
+  function sfx(name) {
+    if (!enabled) return;
+    ensureCtx();
+    if (!ac) return;
+    switch (name) {
+      case 'jump':
+        tone(280, 0.14, 'square', 0.06, 0, 620);
+        break;
+      case 'spring':
+        tone(260, 0.22, 'square', 0.07, 0, 920);
+        break;
+      case 'coin':
+        tone(987.77, 0.08, 'square', 0.06, 0);
+        tone(1318.51, 0.22, 'square', 0.06, 0.07);
+        break;
+      case 'pipe':
+        tone(380, 0.09, 'square', 0.06, 0, 170);
+        tone(310, 0.09, 'square', 0.06, 0.11, 140);
+        tone(240, 0.11, 'square', 0.06, 0.22, 110);
+        break;
+      case 'bump':
+        tone(150, 0.09, 'triangle', 0.09, 0, 75);
+        break;
+      case 'stomp':
+        tone(520, 0.07, 'square', 0.07, 0, 180);
+        tone(660, 0.10, 'square', 0.06, 0.06, 880);
+        break;
+      case 'hurt':
+        tone(340, 0.12, 'sawtooth', 0.07, 0, 180);
+        tone(210, 0.22, 'sawtooth', 0.07, 0.12, 90);
+        break;
+      case 'switch':
+        tone(523.25, 0.08, 'square', 0.06, 0);
+        tone(659.25, 0.08, 'square', 0.06, 0.07);
+        tone(783.99, 0.16, 'square', 0.06, 0.14);
+        break;
+      case 'correct':
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => tone(f, 0.14, 'square', 0.06, idx * 0.08));
+        break;
+      case 'wrong':
+        tone(260, 0.14, 'sawtooth', 0.06, 0, 210);
+        tone(195, 0.22, 'sawtooth', 0.06, 0.14, 155);
+        break;
+      case 'clear':
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, idx) =>
+          tone(f, idx === 5 ? 0.34 : 0.11, 'square', 0.065, idx * 0.095)
+        );
+        break;
+      case 'win':
+        [523.25, 587.33, 659.25, 783.99, 659.25, 783.99, 1046.5].forEach((f, idx) =>
+          tone(f, idx === 6 ? 0.45 : 0.12, 'square', 0.07, idx * 0.10)
+        );
+        break;
+    }
+  }
+
+  return {
+    startMusic,
+    setTheme,
+    setEnabled,
+    sfx,
+    isEnabled: () => enabled,
+    isStarted: () => started
+  };
+})();
+
+/* ============================================================================
+   3. CONSTRUTOR DAS 10 FASES DE MINIDESAFIO (UMA PARA CADA CONCEITO + CASTELO)
+   ============================================================================ */
+function buildStage(stageId) {
+  const meta = stageId === 9 ? FINAL_STAGE : STATIONS[stageId];
+  const st = {
+    id: stageId,
+    meta,
+    theme: meta.theme,
+    worldW: 1180,
+    grounds: [[0, 1180]],
+    pipes: [],
+    blocks: [],
+    items: [],
+    enemies: [],
+    hazards: [],
+    firebars: [],
+    portal: null,
+    hazardBottom: 'pit',
+    goalLabel: 'ITENS',
+    goalGot: 0,
+    goalTotal: 0
+  };
+
+  let itemUid = 0;
+  function addGoalItem(x, y, icon) {
+    st.items.push({ x, y, icon, isGoal: true, collected: false, bob: itemUid++ * 0.7 });
+    st.goalTotal++;
+  }
+  function addCoin(x, y) {
+    st.items.push({ x, y, icon: '🪙', isGoal: false, collected: false, bob: itemUid++ * 0.7 });
+  }
+  function addQBlock(x, y, givesGoal) {
+    st.blocks.push({ x, y, w: 30, h: 30, kind: 'qblock', used: false, givesGoal, bump: 0 });
+    if (givesGoal) st.goalTotal++;
+  }
+  function addSwitch(x, y, label) {
+    st.blocks.push({ x, y, w: 72, h: 28, kind: 'switch', label, active: false, bump: 0 });
+    st.goalTotal++;
+  }
+
+  // --- FASE 0 (1-1): SALA DOS JUÍZOS ---
+  if (stageId === 0) {
+    st.worldW = 1160;
+    st.grounds = [[0, 440], [525, 1160]];
+    st.goalLabel = 'ESTRELAS';
+    st.pipes.push(
+      { x: 48, y: GROUND_Y - 42, w: 44, h: 42, color: 'green', role: 'entry' },
+      { x: 1040, y: GROUND_Y - 52, w: 48, h: 52, color: 'green', role: 'exit' }
+    );
+    st.blocks.push(
+      { x: 185, y: 210, w: 30, h: 30, kind: 'brick' },
+      { x: 245, y: 210, w: 30, h: 30, kind: 'brick' },
+      { x: 690, y: 210, w: 30, h: 30, kind: 'brick' },
+      { x: 750, y: 210, w: 30, h: 30, kind: 'brick' },
+      { x: 840, y: 155, w: 96, h: 22, kind: 'brick' }
+    );
+    addQBlock(215, 210, true);
+    addQBlock(720, 210, true);
+    addQBlock(872, 82, true);
+    addGoalItem(482, 195, '⭐');
+    addGoalItem(930, 118, '⭐');
+    addCoin(145, 250); addCoin(305, 250); addCoin(340, 250); addCoin(432, 200);
+    addCoin(640, 255); addCoin(790, 255); addCoin(975, 255);
+    st.enemies.push(
+      { x: 300, y: GROUND_Y, w: 26, h: 24, vx: -1.1, minX: 140, maxX: 400, kind: 'goomba', alive: true, vy: 0 },
+      { x: 820, y: GROUND_Y, w: 26, h: 24, vx: 1.2, minX: 620, maxX: 990, kind: 'goomba', alive: true, vy: 0 }
+    );
+  }
+
+  // --- FASE 1 (1-2): DEBATE DA BELEZA — PLATÃO E HUME ---
+  else if (stageId === 1) {
+    st.worldW = 1220;
+    st.grounds = [[0, 460], [545, 840], [925, 1220]];
+    st.goalLabel = 'CRISTAIS';
+    st.pipes.push(
+      { x: 48, y: GROUND_Y - 42, w: 44, h: 42, color: 'green', role: 'entry' },
+      { x: 250, y: GROUND_Y - 54, w: 46, h: 54, color: 'green', role: 'decor', piranha: { phase: 0, h: 0 } },
+      { x: 645, y: GROUND_Y - 58, w: 46, h: 58, color: 'green', role: 'decor', piranha: { phase: 1.8, h: 0 } },
+      { x: 1100, y: GROUND_Y - 52, w: 48, h: 52, color: 'green', role: 'exit' }
+    );
+    st.blocks.push(
+      { x: 150, y: 225, w: 80, h: 20, kind: 'stone', oneWay: true },
+      { x: 330, y: 175, w: 96, h: 20, kind: 'stone', oneWay: true },
+      { x: 525, y: 205, w: 90, h: 20, kind: 'stone', oneWay: true },
+      { x: 720, y: 155, w: 105, h: 20, kind: 'stone', oneWay: true },
+      { x: 865, y: 215, w: 80, h: 20, kind: 'stone', oneWay: true }
+    );
+    addGoalItem(190, 188, '💎');
+    addGoalItem(378, 138, '💎');
+    addGoalItem(772, 118, '💎');
+    addGoalItem(905, 178, '💎');
+    addCoin(125, 255); addCoin(465, 215); addCoin(502, 170); addCoin(565, 165);
+    addCoin(668, 175); addCoin(975, 255); addCoin(1025, 255);
+    st.enemies.push(
+      { x: 370, y: GROUND_Y, w: 26, h: 24, vx: -1.1, minX: 305, maxX: 445, kind: 'goomba', alive: true, vy: 0 },
+      { x: 990, y: GROUND_Y, w: 26, h: 26, vx: 1.2, minX: 935, maxX: 1080, kind: 'koopa', alive: true, vy: 0 }
+    );
+  }
+
+  // --- FASE 2 (1-3): SALA DE KANT ---
+  else if (stageId === 2) {
+    st.worldW = 1240;
+    st.grounds = [[0, 210], [560, 680], [1020, 1240]];
+    st.goalLabel = 'GEMAS';
+    st.pipes.push(
+      { x: 48, y: GROUND_Y - 42, w: 44, h: 42, color: 'blue', role: 'entry' },
+      { x: 1120, y: GROUND_Y - 52, w: 48, h: 52, color: 'blue', role: 'exit' }
+    );
+    st.blocks.push(
+      { x: 240, y: 255, w: 94, h: 18, kind: 'moving', oneWay: true, baseX: 295, baseY: 255, ampX: 55, ampY: 0, speed: 0.022, phase: 0, dx: 0, dy: 0 },
+      { x: 430, y: 205, w: 90, h: 18, kind: 'moving', oneWay: true, baseX: 435, baseY: 205, ampX: 0, ampY: 42, speed: 0.025, phase: 1.2, dx: 0, dy: 0 },
+      { x: 715, y: 240, w: 94, h: 18, kind: 'moving', oneWay: true, baseX: 765, baseY: 240, ampX: 55, ampY: 0, speed: 0.024, phase: 2.0, dx: 0, dy: 0 },
+      { x: 895, y: 190, w: 90, h: 18, kind: 'moving', oneWay: true, baseX: 905, baseY: 195, ampX: 0, ampY: 40, speed: 0.026, phase: 0.5, dx: 0, dy: 0 }
+    );
+    addGoalItem(330, 195, '🔮');
+    addGoalItem(620, 250, '🔮');
+    addGoalItem(800, 175, '🔮');
+    addGoalItem(945, 125, '🔮');
+    addCoin(160, 255); addCoin(475, 130); addCoin(585, 250); addCoin(655, 250);
+    addCoin(755, 190); addCoin(1055, 255);
+  }
+
+  // --- FASE 3 (1-4): RELÓGIO DE HEGEL ---
+  else if (stageId === 3) {
+    st.worldW = 1260;
+    st.grounds = [[0, 200], [500, 610], [860, 950], [1070, 1260]];
+    st.goalLabel = 'RELÓGIOS';
+    st.pipes.push(
+      { x: 48, y: GROUND_Y - 42, w: 44, h: 42, color: 'gold', role: 'entry' },
+      { x: 1150, y: GROUND_Y - 52, w: 48, h: 52, color: 'gold', role: 'exit' }
+    );
+    const crumbPositions = [
+      [225, 270], [275, 250], [325, 232], [385, 232], [435, 256],
+      [635, 260], [690, 228], [745, 198], [800, 232],
+      [975, 260], [1020, 260]
+    ];
+    crumbPositions.forEach(([x, y]) => {
+      st.blocks.push({ x, y, w: 46, h: 18, kind: 'crumb', oneWay: true, state: 'solid', timer: 0, origY: y });
+    });
+    st.blocks.push({ x: 525, y: 185, w: 60, h: 18, kind: 'stone', oneWay: true });
+    addGoalItem(345, 190, '🕰️');
+    addGoalItem(555, 145, '🕰️');
+    addGoalItem(765, 155, '🕰️');
+    addGoalItem(1005, 212, '🕰️');
+    addCoin(155, 255); addCoin(295, 210); addCoin(455, 215);
+    addCoin(710, 188); addCoin(905, 255); addCoin(1105, 255);
+    st.enemies.push(
+      { x: 550, y: GROUND_Y, w: 26, h: 24, vx: -1.1, minX: 508, maxX: 600, kind: 'goomba', alive: true, vy: 0 }
+    );
+  }
+
+  // --- FASE 4 (1-5): GRAMOFONE — SCHOPENHAUER ---
+  else if (stageId === 4) {
+    st.worldW = 1240;
+    st.grounds = [[0, 1240]];
+    st.goalLabel = 'NOTAS';
+    st.pipes.push(
+      { x: 48, y: GROUND_Y - 42, w: 44, h: 42, color: 'purple', role: 'entry' },
+      { x: 1125, y: GROUND_Y - 52, w: 48, h: 52, color: 'purple', role: 'exit' }
+    );
+    st.hazards.push(
+      { x: 250, y: GROUND_Y - 16, w: 230, h: 16, kind: 'flame' },
+      { x: 640, y: GROUND_Y - 16, w: 260, h: 16, kind: 'flame' }
+    );
+    const noteCoords = [
+      [190, 248], [340, 234], [530, 246], [692, 232], [832, 232], [965, 244]
+    ];
+    noteCoords.forEach(([x, y]) => {
+      st.blocks.push({ x, y, w: 48, h: 26, kind: 'note', bounce: 0 });
+    });
+    addGoalItem(275, 130, '🎵');
+    addGoalItem(430, 118, '🎶');
+    addGoalItem(600, 145, '🎵');
+    addGoalItem(775, 110, '🎶');
+    addGoalItem(930, 128, '🎵');
+    addCoin(145, 255); addCoin(362, 170); addCoin(555, 260);
+    addCoin(714, 170); addCoin(854, 170); addCoin(1035, 255);
+  }
+
+  // --- FASE 5 (1-6): SALA DAS LATAS — DUCHAMP ---
+  else if (stageId === 5) {
+    st.worldW = 1320;
+    st.grounds = [[0, 1320]];
+    st.goalLabel = 'OBRAS';
+    st.blocks.push(
+      { x: 480, y: 175, w: 490, h: 22, kind: 'brick' },
+      { x: 200, y: 225, w: 110, h: 22, kind: 'brick' },
+      { x: 1030, y: 225, w: 90, h: 22, kind: 'brick' }
+    );
+    st.pipes.push(
+      { x: 48, y: GROUND_Y - 42, w: 44, h: 42, color: 'blue', role: 'entry' },
+      { x: 385, y: GROUND_Y - 50, w: 46, h: 50, color: 'gold', role: 'warp', label: 'SUBIR', warpTo: { x: 525, y: 175 - 42 } },
+      { x: 502, y: 175 - 40, w: 46, h: 40, color: 'gold', role: 'decor' },
+      { x: 900, y: 175 - 42, w: 46, h: 42, color: 'blue', role: 'warp', label: 'DESCER', warpTo: { x: 1020, y: GROUND_Y - 56 } },
+      { x: 1200, y: GROUND_Y - 52, w: 48, h: 52, color: 'green', role: 'exit' }
+    );
+    addGoalItem(255, 186, '🥫');
+    addGoalItem(720, 128, '⛲');
+    addGoalItem(760, 260, '🥫');
+    for (let cx = 590; cx <= 840; cx += 42) addCoin(cx, 138);
+    addCoin(1075, 185);
+    st.enemies.push(
+      { x: 640, y: GROUND_Y, w: 26, h: 24, vx: 1.2, minX: 460, maxX: 980, kind: 'koopa', alive: true, vy: 0 },
+      { x: 1080, y: GROUND_Y, w: 26, h: 24, vx: -1.1, minX: 980, maxX: 1175, kind: 'goomba', alive: true, vy: 0 }
+    );
+  }
+
+  // --- FASE 6 (1-7): QUADRO DAS FAMÍLIAS — WITTGENSTEIN ---
+  else if (stageId === 6) {
+    st.worldW = 1260;
+    st.grounds = [[0, 220], [560, 710], [1050, 1260]];
+    st.goalLabel = 'FORMAS';
+    st.pipes.push(
+      { x: 48, y: GROUND_Y - 42, w: 44, h: 42, color: 'green', role: 'entry' },
+      { x: 1145, y: GROUND_Y - 52, w: 48, h: 52, color: 'green', role: 'exit' }
+    );
+    st.blocks.push(
+      { x: 250, y: 255, w: 84, h: 20, kind: 'blinkA', oneWay: true },
+      { x: 355, y: 215, w: 84, h: 20, kind: 'blinkB', oneWay: true },
+      { x: 460, y: 255, w: 84, h: 20, kind: 'blinkA', oneWay: true },
+      { x: 740, y: 250, w: 84, h: 20, kind: 'blinkB', oneWay: true },
+      { x: 845, y: 205, w: 84, h: 20, kind: 'blinkA', oneWay: true },
+      { x: 950, y: 250, w: 84, h: 20, kind: 'blinkB', oneWay: true }
+    );
+    addGoalItem(290, 212, '🔵');
+    addGoalItem(395, 172, '🟧');
+    addGoalItem(635, 250, '🔺');
+    addGoalItem(885, 162, '⭐');
+    addCoin(160, 255); addCoin(500, 215); addCoin(600, 250);
+    addCoin(780, 210); addCoin(990, 210); addCoin(1090, 255);
+    st.enemies.push(
+      { x: 635, y: GROUND_Y, w: 26, h: 26, vx: 1.1, minX: 572, maxX: 698, kind: 'koopa', alive: true, vy: 0 }
+    );
+  }
+
+  // --- FASE 7 (1-8): ATELIÊ DE LANGER ---
+  else if (stageId === 7) {
+    st.worldW = 1280;
+    st.grounds = [[0, 390], [970, 1280]];
+    st.goalLabel = 'CENTELHAS';
+    st.pipes.push(
+      { x: 48, y: GROUND_Y - 42, w: 44, h: 42, color: 'purple', role: 'entry' },
+      { x: 1165, y: GROUND_Y - 52, w: 48, h: 52, color: 'purple', role: 'exit' }
+    );
+    st.blocks.push(
+      { x: 190, y: 235, w: 50, h: 65, kind: 'stone' },
+      { x: 315, y: 205, w: 50, h: 95, kind: 'stone' },
+      { x: 425, y: 220, w: 90, h: 18, kind: 'moving', oneWay: true, baseX: 430, baseY: 220, ampX: 0, ampY: 46, speed: 0.026, phase: 0, dx: 0, dy: 0 },
+      { x: 556, y: 245, w: 58, h: 24, kind: 'note', bounce: 0 },
+      { x: 660, y: 175, w: 96, h: 20, kind: 'stone', oneWay: true },
+      { x: 800, y: 225, w: 90, h: 18, kind: 'moving', oneWay: true, baseX: 830, baseY: 225, ampX: 46, ampY: 22, speed: 0.024, phase: 1.5, dx: 0, dy: 0 }
+    );
+    addGoalItem(215, 195, '✨');
+    addGoalItem(340, 165, '🎨');
+    addGoalItem(587, 130, '✨');
+    addGoalItem(705, 135, '🎨');
+    addGoalItem(850, 155, '✨');
+    addCoin(145, 255); addCoin(470, 155); addCoin(635, 200);
+    addCoin(755, 135); addCoin(1020, 255); addCoin(1110, 255);
+    st.enemies.push(
+      { x: 270, y: GROUND_Y, w: 26, h: 24, vx: 0, minX: 250, maxX: 295, kind: 'hopper', alive: true, vy: 0, hopTimer: 20 },
+      { x: 1060, y: GROUND_Y, w: 26, h: 24, vx: 0, minX: 1030, maxX: 1100, kind: 'hopper', alive: true, vy: 0, hopTimer: 50 }
+    );
+  }
+
+  // --- FASE 8 (1-9): GALERIA SOCIAL — LUKÁCS ---
+  else if (stageId === 8) {
+    st.worldW = 1320;
+    st.grounds = [[0, 1320]];
+    st.goalLabel = 'SISTEMA';
+    st.pipes.push(
+      { x: 48, y: GROUND_Y - 42, w: 44, h: 42, color: 'green', role: 'entry' },
+      { x: 445, y: GROUND_Y - 54, w: 46, h: 54, color: 'green', role: 'decor', piranha: { phase: 0.4, h: 0 } },
+      { x: 855, y: GROUND_Y - 54, w: 46, h: 54, color: 'green', role: 'decor', piranha: { phase: 2.2, h: 0 } },
+      { x: 1205, y: GROUND_Y - 52, w: 48, h: 52, color: 'gold', role: 'exit' }
+    );
+    st.blocks.push(
+      { x: 180, y: 225, w: 120, h: 20, kind: 'brick' },
+      { x: 560, y: 220, w: 140, h: 20, kind: 'brick' },
+      { x: 605, y: 145, w: 100, h: 20, kind: 'brick' },
+      { x: 960, y: 215, w: 130, h: 20, kind: 'brick' }
+    );
+    addSwitch(205, 130, 'OBRA');
+    addSwitch(620, 65, 'AUTOR');
+    addSwitch(990, 125, 'PÚBLICO');
+    addCoin(140, 255); addCoin(360, 250); addCoin(520, 185); addCoin(790, 250);
+    addCoin(935, 250); addCoin(1130, 250); addCoin(1165, 250);
+    st.enemies.push(
+      { x: 310, y: GROUND_Y, w: 26, h: 24, vx: 1.2, minX: 140, maxX: 430, kind: 'goomba', alive: true, vy: 0 },
+      { x: 680, y: GROUND_Y, w: 26, h: 26, vx: -1.2, minX: 505, maxX: 840, kind: 'koopa', alive: true, vy: 0 },
+      { x: 1020, y: GROUND_Y, w: 26, h: 24, vx: 1.1, minX: 915, maxX: 1185, kind: 'goomba', alive: true, vy: 0 }
+    );
+  }
+
+  // --- FASE 9 (CASTELO): PORTAL DA ETERNIDADE — HANNAH ARENDT ---
+  else if (stageId === 9) {
+    st.worldW = 1440;
+    st.hazardBottom = 'lava';
+    st.grounds = [[0, 230], [340, 560], [720, 880], [1160, 1440]];
+    st.goalLabel = 'PORTAL';
+    st.goalTotal = 1;
+    st.pipes.push(
+      { x: 48, y: GROUND_Y - 42, w: 44, h: 42, color: 'stone', role: 'entry' }
+    );
+    st.blocks.push(
+      { x: 255, y: 245, w: 62, h: 20, kind: 'stone', oneWay: true },
+      { x: 440, y: 220, w: 28, h: 28, kind: 'stone' },
+      { x: 585, y: 245, w: 92, h: 18, kind: 'moving', oneWay: true, baseX: 600, baseY: 245, ampX: 38, ampY: 0, speed: 0.024, phase: 0, dx: 0, dy: 0 },
+      { x: 785, y: 215, w: 28, h: 28, kind: 'stone' },
+      { x: 910, y: 258, w: 48, h: 18, kind: 'crumb', oneWay: true, state: 'solid', timer: 0, origY: 258 },
+      { x: 975, y: 235, w: 48, h: 18, kind: 'crumb', oneWay: true, state: 'solid', timer: 0, origY: 235 },
+      { x: 1040, y: 235, w: 48, h: 18, kind: 'crumb', oneWay: true, state: 'solid', timer: 0, origY: 235 },
+      { x: 1100, y: 258, w: 48, h: 18, kind: 'crumb', oneWay: true, state: 'solid', timer: 0, origY: 258 }
+    );
+    st.firebars.push(
+      { cx: 454, cy: 234, count: 4, spacing: 15, angle: 0, speed: 0.03 },
+      { cx: 799, cy: 229, count: 4, spacing: 15, angle: Math.PI, speed: -0.032 }
+    );
+    addCoin(155, 255); addCoin(285, 200); addCoin(385, 255); addCoin(635, 195);
+    addCoin(755, 255); addCoin(1025, 185); addCoin(1210, 255); addCoin(1250, 255);
+    st.portal = { x: 1335, y: GROUND_Y - 58 };
+  }
+
+  return st;
+}
+
+/* ============================================================================
+   4. ESTADO GLOBAL DO JOGO, MOEDAS DO OVERWORLD E CANOS
+   ============================================================================ */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+
+function createOverworldCoins() {
+  const list = [];
+  let cid = 0;
+  STATIONS.forEach(s => {
+    const base = s.wx - 115;
+    list.push({ id: cid++, x: base,          y: GROUND_Y - 46, collected: false });
+    list.push({ id: cid++, x: base + 32,     y: GROUND_Y - 72, collected: false });
+    list.push({ id: cid++, x: base + 64,     y: GROUND_Y - 46, collected: false });
+    list.push({ id: cid++, x: s.pipeX + 23,  y: GROUND_Y - 96, collected: false });
+  });
+  return list;
+}
+
+const Game = {
+  mode: 'overworld',
+  stage: null,
+  done: new Set(),
+  finalDone: false,
+  coins: 0,
+  tradedCoins: 0,
+  overworldCoins: createOverworldCoins(),
+  playerName: 'Aventureiro(a)',
+  playerColorId: 'red',
+  started: false,
+  attempts: {},
+  easyMode: false,
+  modalOpen: false,
+  tick: 0,
+  cam: 0,
+  P: {
+    x: 85, y: GROUND_Y, vx: 0, vy: 0, face: 1,
+    grounded: true, coyote: 0, jumpBuf: 0, invuln: 0
+  },
+  savedOverworldX: 85,
+  pipeAnim: null,
+  iris: { radius: 999, target: 999 },
+  particles: [],
+  popups: [],
+  toastText: '',
+  toastTimer: 0,
+  keys: { left: false, right: false, jump: false, down: false },
+  kbKeys: { left: false, right: false, jump: false, down: false },
+  touchKeys: { left: false, right: false, jump: false, down: false },
+  jumpPrev: false,
+  downPrev: false
+};
+
+// Canos extras de viagem rápida no Overworld (Atalho Início <-> Meio)
+const OVERWORLD_WARPS = [
+  { x: 155,  y: GROUND_Y - 40, w: 42, h: 40, color: 'blue', label: 'ATALHO →', targetX: 1750 },
+  { x: 1750, y: GROUND_Y - 40, w: 42, h: 40, color: 'blue', label: '← INÍCIO', targetX: 155 }
+];
+
+function getPlayerPalette() {
+  return PLAYER_COLORS.find(c => c.id === Game.playerColorId) || PLAYER_COLORS[0];
+}
+
+function isStationUnlocked(s) {
+  if (!s || !s.reqCoins) return true;
+  if (Game.done.has(s.id)) return true;
+  return Game.coins >= s.reqCoins;
+}
+
+function updateTopHUD() {
+  $('hud-concepts').textContent = `★ ${Game.done.size}/9`;
+  $('hud-coins').textContent = `🪙 ${Game.coins}`;
+  $('fs-concepts').textContent = `★ ${Game.done.size}/9`;
+  $('fs-coins').textContent = `🪙 ${Game.coins}`;
+}
+
+function showToast(htmlText, duration = 145) {
+  Game.toastText = htmlText;
+  Game.toastTimer = duration;
+  updateTipBar();
+}
+
+/* ============================================================================
+   5. TRANSIÇÕES DE CANO, PARTÍCULAS, CARREGAMENTO DE FASES E HUD
+   ============================================================================ */
+function drawRoundRect(c, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + rad, y);
+  c.lineTo(x + w - rad, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + rad);
+  c.lineTo(x + w, y + h - rad);
+  c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  c.lineTo(x + rad, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - rad);
+  c.lineTo(x, y + rad);
+  c.quadraticCurveTo(x, y, x + rad, y);
+  c.closePath();
+}
+
+function spawnParticles(x, y, color, count = 8, speed = 3) {
+  for (let i = 0; i < count; i++) {
+    const ang = (Math.PI * 2 * i) / count + Math.random() * 0.6;
+    const spd = (0.45 + Math.random() * 0.75) * speed;
+    Game.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 1.2,
+      color,
+      size: 3 + Math.random() * 3,
+      life: 24 + Math.floor(Math.random() * 14),
+      maxLife: 38
+    });
+  }
+}
+
+function spawnPopup(x, y, text, color = '#ffd84d') {
+  Game.popups.push({ x, y: Math.max(26, y - 14), text, color, life: 42 });
+}
+
+function getOverworldPipes() {
+  const list = OVERWORLD_WARPS.map(w => ({ ...w, isWarp: true }));
+  STATIONS.forEach(s => {
+    const done = Game.done.has(s.id);
+    const unlocked = isStationUnlocked(s);
+    list.push({
+      x: s.pipeX,
+      y: GROUND_Y - 46,
+      w: 46,
+      h: 46,
+      color: done ? 'gold' : (unlocked ? 'green' : 'stone'),
+      code: s.code,
+      station: s,
+      coinLock: unlocked ? 0 : s.reqCoins
+    });
+  });
+  return list;
+}
+
+function standingOnPipe(pipes) {
+  const P = Game.P;
+  if (!P.grounded) return null;
+  for (const p of pipes) {
+    if (p.role === 'entry' || p.role === 'decor') continue;
+    const onTop = Math.abs(P.y - p.y) <= 4;
+    const inX = P.x > p.x + 2 && P.x < p.x + p.w - 2;
+    if (onTop && inX) return p;
+  }
+  return null;
+}
+
+function enterPipe(pipe, onComplete) {
+  AudioEngine.sfx('pipe');
+  Game.P.x = pipe.x + pipe.w / 2;
+  Game.P.vx = 0;
+  Game.P.vy = 0;
+  Game.iris.radius = 480;
+  Game.iris.target = 0;
+  Game.pipeAnim = {
+    startY: pipe.y,
+    endY: pipe.y + 42,
+    progress: 0,
+    duration: 24,
+    onComplete
+  };
+}
+
+function exitPipe(pipe) {
+  AudioEngine.sfx('pipe');
+  Game.P.x = pipe.x + pipe.w / 2;
+  Game.P.vx = 0;
+  Game.P.vy = 0;
+  Game.P.grounded = true;
+  Game.iris.radius = 0;
+  Game.iris.target = 520;
+  Game.pipeAnim = {
+    startY: pipe.y + 40,
+    endY: pipe.y,
+    progress: 0,
+    duration: 24,
+    onComplete: null
+  };
+}
+
+function updateStageHUD() {
+  const hud = $('stage-hud');
+  if (Game.mode === 'stage' && Game.stage) {
+    hud.classList.add('on');
+    $('hud-stage-name').textContent = `${Game.stage.meta.code} • ${Game.stage.meta.stageTitle}`;
+    $('hud-stage-goal').textContent = `${Game.stage.goalLabel}: ${Game.stage.goalGot}/${Game.stage.goalTotal}`;
+  } else {
+    hud.classList.remove('on');
+  }
+  const easyBtn = $('btn-easy');
+  easyBtn.textContent = Game.easyMode ? '🛡️ Fácil: ON' : '🛡️ Fácil: OFF';
+  easyBtn.classList.toggle('easy-on', Game.easyMode);
+}
+
+function loadStage(stageId) {
+  Game.mode = 'stage';
+  Game.stage = buildStage(stageId);
+  Game.P.vx = 0;
+  Game.P.vy = 0;
+  Game.P.invuln = 35;
+  Game.P.face = 1;
+  Game.cam = 0;
+
+  const th = Game.stage.theme;
+  if (th === 'sky' || th === 'music' || th === 'atelier') AudioEngine.setTheme('sky');
+  else if (th === 'underground') AudioEngine.setTheme('underground');
+  else if (th === 'castle') AudioEngine.setTheme('castle');
+  else AudioEngine.setTheme('overworld');
+
+  const entry = Game.stage.pipes.find(p => p.role === 'entry');
+  if (entry) {
+    exitPipe(entry);
+  } else {
+    Game.P.x = 70;
+    Game.P.y = GROUND_Y;
+    Game.iris.radius = 0;
+    Game.iris.target = 520;
+  }
+  updateStageHUD();
+  updateTipBar();
+}
+
+function returnToOverworld(completedMeta = null) {
+  Game.mode = 'overworld';
+  Game.stage = null;
+  Game.P.vx = 0;
+  Game.P.vy = 0;
+  Game.P.invuln = 0;
+  AudioEngine.setTheme('overworld');
+  updateStageHUD();
+
+  if (completedMeta && completedMeta !== FINAL_STAGE) {
+    const pipe = getOverworldPipes().find(p => p.station && p.station.id === completedMeta.id);
+    if (pipe) {
+      Game.cam = Math.max(0, Math.min(OVERWORLD_W - CANVAS_W, pipe.x - CANVAS_W * 0.36));
+      exitPipe(pipe);
+    } else {
+      Game.P.x = completedMeta.wx;
+      Game.P.y = GROUND_Y;
+      Game.iris.radius = 0;
+      Game.iris.target = 520;
+    }
+    setTimeout(() => openStationModal(completedMeta, true), 460);
+  } else if (completedMeta === FINAL_STAGE) {
+    Game.P.x = FINAL_STAGE.wx - 45;
+    Game.P.y = GROUND_Y;
+    Game.cam = Math.max(0, Math.min(OVERWORLD_W - CANVAS_W, Game.P.x - CANVAS_W * 0.36));
+    Game.iris.radius = 0;
+    Game.iris.target = 520;
+    setTimeout(() => openStationModal(FINAL_STAGE, true), 420);
+  } else {
+    Game.P.x = Game.savedOverworldX;
+    Game.P.y = GROUND_Y;
+    Game.cam = Math.max(0, Math.min(OVERWORLD_W - CANVAS_W, Game.P.x - CANVAS_W * 0.36));
+    Game.iris.radius = 0;
+    Game.iris.target = 520;
+  }
+  updateTipBar();
+}
+
+function damagePlayer(reason) {
+  if (Game.mode !== 'stage' || !Game.stage) return;
+  AudioEngine.sfx('hurt');
+  const sid = Game.stage.id;
+  Game.attempts[sid] = (Game.attempts[sid] || 0) + 1;
+
+  if (Game.attempts[sid] >= 3 && !Game.easyMode) {
+    showToast('🛡️ <strong>Dica:</strong> está difícil? Experimente ativar o <strong>Modo Fácil</strong> acima!', 200);
+  } else if (reason) {
+    showToast(`⚠️ <strong>${reason}</strong> — tente novamente!`, 125);
+  }
+  loadStage(sid);
+}
+
+/* ============================================================================
+   6. FÍSICA, COLISÕES E LÓGICA DE JOGO (FRAME A FRAME)
+   ============================================================================ */
+function nearOverworldStation() {
+  const P = Game.P;
+  for (const s of STATIONS) {
+    if (Math.abs(P.x - s.wx) < 52) return s;
+  }
+  if (Math.abs(P.x - FINAL_STAGE.wx) < 88) return FINAL_STAGE;
+  return null;
+}
+
+function onHitBlockFromBelow(b) {
+  const st = Game.stage;
+  if (!st) return;
+
+  if (b.kind === 'qblock') {
+    b.bump = -8;
+    if (!b.used) {
+      b.used = true;
+      AudioEngine.sfx('coin');
+      spawnParticles(b.x + 15, b.y, '#ffd84d', 12, 3.8);
+      if (b.givesGoal) {
+        st.goalGot++;
+        updateStageHUD();
+        spawnPopup(b.x + 15, b.y - 16, '⭐ +1!', '#ffd84d');
+        if (st.goalGot >= st.goalTotal) {
+          AudioEngine.sfx('clear');
+          showToast('🟢 <strong>Cano de saída aberto!</strong> Vá até o cano à direita e aperte <strong>↓ Cano</strong>!', 190);
+        }
+      } else {
+        Game.coins++;
+        updateTopHUD();
+        spawnPopup(b.x + 15, b.y - 16, '+1 🪙', '#ffe84d');
+      }
+    } else {
+      AudioEngine.sfx('bump');
+    }
+  } else if (b.kind === 'switch') {
+    b.bump = -8;
+    if (!b.active) {
+      b.active = true;
+      st.goalGot++;
+      updateStageHUD();
+      AudioEngine.sfx('switch');
+      spawnParticles(b.x + b.w / 2, b.y, '#38e59c', 16, 4.2);
+      spawnPopup(b.x + b.w / 2, b.y - 18, `${b.label} ✓`, '#38e59c');
+      if (st.goalGot >= st.goalTotal) {
+        AudioEngine.sfx('clear');
+        showToast('🟢 <strong>Sistema completo!</strong> O cano dourado de saída foi aberto!', 190);
+      }
+    } else {
+      AudioEngine.sfx('bump');
+    }
+  } else {
+    AudioEngine.sfx('bump');
+  }
+}
+
+function update() {
+  Game.tick++;
+  if (Game.toastTimer > 0) Game.toastTimer--;
+
+  // Atualiza transição circular (Iris Wipe)
+  if (Math.abs(Game.iris.radius - Game.iris.target) > 1) {
+    Game.iris.radius += (Game.iris.target - Game.iris.radius) * 0.18;
+  } else {
+    Game.iris.radius = Game.iris.target;
+  }
+
+  // Atualiza partículas e textos flutuantes
+  for (let i = Game.particles.length - 1; i >= 0; i--) {
+    const pt = Game.particles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.vy += 0.14;
+    pt.life--;
+    if (pt.life <= 0) Game.particles.splice(i, 1);
+  }
+  for (let i = Game.popups.length - 1; i >= 0; i--) {
+    const pop = Game.popups[i];
+    pop.y -= 0.7;
+    pop.life--;
+    if (pop.life <= 0) Game.popups.splice(i, 1);
+  }
+
+  if (Game.modalOpen || !Game.started) return;
+
+  // Animação de entrar ou sair do cano
+  if (Game.pipeAnim) {
+    const a = Game.pipeAnim;
+    a.progress++;
+    const ratio = Math.min(1, a.progress / a.duration);
+    Game.P.y = a.startY + (a.endY - a.startY) * ratio;
+    if (ratio >= 1) {
+      const cb = a.onComplete;
+      Game.pipeAnim = null;
+      if (cb) cb();
+    }
+    return;
+  }
+
+  const P = Game.P;
+  if (P.invuln > 0) P.invuln--;
+
+  const jumpJustPressed = Game.keys.jump && !Game.jumpPrev;
+  const downJustPressed = Game.keys.down && !Game.downPrev;
+  Game.jumpPrev = Game.keys.jump;
+  Game.downPrev = Game.keys.down;
+
+  if (jumpJustPressed) P.jumpBuf = 8;
+  else if (P.jumpBuf > 0) P.jumpBuf--;
+
+  // Movimento horizontal responsivo no chão e no ar
+  const dir = (Game.keys.right ? 1 : 0) - (Game.keys.left ? 1 : 0);
+  const maxSpeed = 3.25;
+  const accel = P.grounded ? 0.52 : 0.38;
+  if (dir !== 0) {
+    P.face = dir;
+    P.vx += dir * accel;
+    if (Math.abs(P.vx) > maxSpeed) P.vx = dir * maxSpeed;
+    if (P.grounded && Game.tick % 9 === 0) {
+      spawnParticles(P.x - dir * 6, P.y - 2, 'rgba(255,255,255,0.65)', 1, 1.2);
+    }
+  } else {
+    P.vx *= P.grounded ? 0.72 : 0.90;
+    if (Math.abs(P.vx) < 0.1) P.vx = 0;
+  }
+
+  const isStage = Game.mode === 'stage';
+  const worldW = isStage ? Game.stage.worldW : OVERWORLD_W;
+  const pipes = isStage ? Game.stage.pipes : getOverworldPipes();
+  const solids = [];
+
+  // Chão sólido (no Modo Fácil, cria uma ponte de nuvem segura sobre fossos/lava!)
+  const grounds = isStage ? Game.stage.grounds : [[0, OVERWORLD_W]];
+  grounds.forEach(([x1, x2]) => {
+    solids.push({ x: x1, y: GROUND_Y, w: x2 - x1, h: 120, isGround: true });
+  });
+  if (isStage && Game.easyMode) {
+    solids.push({ x: 0, y: GROUND_Y + 4, w: worldW, h: 40, isCloudBridge: true });
+  }
+
+  // Canos sólidos
+  pipes.forEach(p => solids.push({ x: p.x, y: p.y, w: p.w, h: p.h, refPipe: p }));
+
+  // Blocos da fase
+  const blinkPhase = Math.floor(Game.tick / 120) % 2;
+  if (isStage) {
+    for (const b of Game.stage.blocks) {
+      if (b.bump && b.bump < 0) b.bump = Math.min(0, b.bump + 1.2);
+      if (b.bounce && b.bounce > 0) b.bounce = Math.max(0, b.bounce - 1.5);
+
+      if (b.kind === 'moving') {
+        const oldX = b.x, oldY = b.y;
+        b.x = b.baseX + Math.sin(Game.tick * b.speed + b.phase) * b.ampX;
+        b.y = b.baseY + Math.cos(Game.tick * b.speed + b.phase) * b.ampY;
+        b.dx = b.x - oldX;
+        b.dy = b.y - oldY;
+        solids.push({ x: b.x, y: b.y, w: b.w, h: b.h, oneWay: true, refBlock: b });
+      } else if (b.kind === 'crumb') {
+        // No Modo Fácil, as pontes do tempo não caem e não prendem o jogador
+        if (Game.easyMode) {
+          b.state = 'solid';
+          b.y = b.origY;
+          b.timer = 0;
+        } else if (b.state === 'shaking') {
+          b.timer++;
+          if (b.timer > 38) {
+            b.state = 'falling';
+            b.timer = 0;
+          }
+        } else if (b.state === 'falling') {
+          b.y += 4.5;
+          b.timer++;
+          if (b.timer > 90) {
+            const overlapping = P.x + 12 > b.x && P.x - 12 < b.x + b.w && P.y > b.origY && P.y - 32 < b.origY + b.h;
+            if (!overlapping) {
+              b.state = 'solid';
+              b.y = b.origY;
+              b.timer = 0;
+            }
+          }
+        }
+        if (b.state !== 'falling') {
+          solids.push({ x: b.x, y: b.y, w: b.w, h: b.h, oneWay: true, refBlock: b });
+        }
+      } else if (b.kind === 'blinkA' || b.kind === 'blinkB') {
+        const active = (b.kind === 'blinkA' && blinkPhase === 0) || (b.kind === 'blinkB' && blinkPhase === 1) || Game.easyMode;
+        b.active = active;
+        if (active) {
+          solids.push({ x: b.x, y: b.y, w: b.w, h: b.h, oneWay: true, refBlock: b });
+        }
+      } else {
+        solids.push({ x: b.x, y: b.y, w: b.w, h: b.h, oneWay: !!b.oneWay, refBlock: b });
+      }
+    }
+  }
+
+  // Coyote time + Pulo suave e super controlável
+  if (P.grounded) P.coyote = 8;
+  else if (P.coyote > 0) P.coyote--;
+
+  if (P.jumpBuf > 0 && P.coyote > 0) {
+    P.vy = -8.6;
+    P.grounded = false;
+    P.coyote = 0;
+    P.jumpBuf = 0;
+    AudioEngine.sfx('jump');
+    spawnParticles(P.x, P.y, '#ffffff', 5, 2.2);
+  }
+
+  // Gravidade calibrada: subida suave, descida calma e velocidade terminal controlada
+  const grav = P.vy < 0 ? (Game.keys.jump ? 0.24 : 0.40) : 0.34;
+  P.vy = Math.min(5.6, P.vy + grav);
+
+  // Colisão Eixo X (plataformas oneWay não bloqueiam lateralmente!)
+  const halfW = 9;
+  const charH = 30;
+  P.x = Math.max(14, Math.min(worldW - 14, P.x + P.vx));
+  for (const s of solids) {
+    if (s.oneWay) continue;
+    if (P.y > s.y + 3 && P.y - charH < s.y + s.h - 2) {
+      if (P.x + halfW > s.x && P.x - halfW < s.x + s.w) {
+        if (P.vx > 0) P.x = s.x - halfW;
+        else if (P.vx < 0) P.x = s.x + s.w + halfW;
+        P.vx = 0;
+      }
+    }
+  }
+
+  // Colisão Eixo Y
+  const prevY = P.y;
+  P.y = Math.max(36, P.y + P.vy);
+  P.grounded = false;
+  let ridingBlock = null;
+
+  for (const s of solids) {
+    if (P.x + halfW - 1 > s.x && P.x - halfW + 1 < s.x + s.w) {
+      if (P.vy >= 0 && prevY <= s.y + 10 && P.y >= s.y) {
+        P.y = s.y;
+        P.vy = 0;
+        P.grounded = true;
+        if (s.refBlock) ridingBlock = s.refBlock;
+      } else if (!s.oneWay && P.vy < 0 && prevY - charH >= s.y + s.h - 10 && P.y - charH <= s.y + s.h) {
+        P.y = s.y + s.h + charH;
+        P.vy = 1.0;
+        if (s.refBlock) onHitBlockFromBelow(s.refBlock);
+      }
+    }
+  }
+
+  // Efeitos ao pisar em blocos especiais
+  if (ridingBlock) {
+    if (ridingBlock.kind === 'moving') {
+      P.x = Math.max(14, Math.min(worldW - 14, P.x + ridingBlock.dx));
+      P.y += ridingBlock.dy;
+    } else if (ridingBlock.kind === 'crumb' && ridingBlock.state === 'solid' && !Game.easyMode) {
+      ridingBlock.state = 'shaking';
+    } else if (ridingBlock.kind === 'note') {
+      ridingBlock.bounce = 10;
+      P.vy = Game.keys.jump ? -10.3 : -9.2;
+      P.grounded = false;
+      AudioEngine.sfx('spring');
+      spawnParticles(P.x, P.y, '#7df592', 7, 3.0);
+    }
+  }
+
+  // Coleta de moedas douradas no Overworld
+  if (!isStage) {
+    for (const oc of Game.overworldCoins) {
+      if (oc.collected) continue;
+      if (Math.hypot(P.x - oc.x, (P.y - 16) - oc.y) < 24) {
+        oc.collected = true;
+        Game.coins++;
+        updateTopHUD();
+        AudioEngine.sfx('coin');
+        spawnParticles(oc.x, oc.y, '#ffe84d', 10, 3.2);
+        spawnPopup(oc.x, oc.y - 10, '+1 🪙', '#ffe84d');
+      }
+    }
+  }
+
+  // Interação com Canos ao apertar ↓
+  const activePipe = standingOnPipe(pipes);
+  if (activePipe && downJustPressed) {
+    if (!isStage) {
+      if (activePipe.isWarp) {
+        enterPipe(activePipe, () => {
+          const destPipe = OVERWORLD_WARPS.find(w => Math.abs(w.x - activePipe.targetX) < 40);
+          exitPipe(destPipe || { x: activePipe.targetX, y: GROUND_Y - 40, w: 42, h: 40, color: 'blue' });
+        });
+      } else if (activePipe.station) {
+        if (!isStationUnlocked(activePipe.station)) {
+          AudioEngine.sfx('bump');
+          const faltam = activePipe.station.reqCoins - Game.coins;
+          showToast(`🔒 Cano <strong>${activePipe.station.code}</strong> precisa de <strong>${activePipe.station.reqCoins} moedas 🪙</strong> (faltam ${faltam})!`, 160);
+        } else {
+          Game.savedOverworldX = P.x;
+          enterPipe(activePipe, () => loadStage(activePipe.station.id));
+        }
+      }
+    } else {
+      const st = Game.stage;
+      if (activePipe.role === 'warp' && activePipe.warpTo) {
+        enterPipe(activePipe, () => {
+          exitPipe({ x: activePipe.warpTo.x - 23, y: activePipe.warpTo.y, w: 46, h: 42, color: activePipe.color });
+        });
+      } else if (activePipe.role === 'exit') {
+        if (st.goalGot >= st.goalTotal) {
+          AudioEngine.sfx('clear');
+          enterPipe(activePipe, () => returnToOverworld(st.meta));
+        } else {
+          AudioEngine.sfx('bump');
+          showToast(`🔒 Ainda faltam <strong>${st.goalTotal - st.goalGot} ${st.goalLabel}</strong> para destrancar o cano de saída!`, 150);
+        }
+      }
+    }
+  }
+
+  // Lógica específica de Fases (itens, inimigos, perigos, piranhas, portal)
+  if (isStage) {
+    const st = Game.stage;
+
+    // Cair no fosso ou lava
+    if (P.y > CANVAS_H + 36) {
+      damagePlayer(st.hazardBottom === 'lava' ? 'Caiu na lava!' : 'Caiu no fosso!');
+      return;
+    }
+
+    // Coleta de itens e moedas da fase
+    for (const it of st.items) {
+      if (it.collected) continue;
+      if (Math.hypot(P.x - it.x, (P.y - 16) - it.y) < 26) {
+        it.collected = true;
+        AudioEngine.sfx('coin');
+        spawnParticles(it.x, it.y, it.isGoal ? '#ffd84d' : '#fff08a', 10, 3.5);
+        if (it.isGoal) {
+          st.goalGot++;
+          updateStageHUD();
+          spawnPopup(it.x, it.y - 12, `${it.icon} ${st.goalGot}/${st.goalTotal}`, '#ffd84d');
+          if (st.goalGot >= st.goalTotal) {
+            AudioEngine.sfx('clear');
+            showToast('🟢 <strong>Cano de saída aberto!</strong> Corra até o cano final e aperte <strong>↓ Cano</strong>!', 190);
+          }
+        } else {
+          Game.coins++;
+          updateTopHUD();
+          spawnPopup(it.x, it.y - 10, '+1 🪙', '#ffe84d');
+        }
+      }
+    }
+
+    // Plantas Piranha nos canos
+    for (const p of st.pipes) {
+      if (!p.piranha) continue;
+      const cycle = Math.sin(Game.tick * 0.032 + p.piranha.phase);
+      const playerRightAbove = Math.abs(P.x - (p.x + p.w / 2)) < 38;
+      if (cycle > 0.15 && !playerRightAbove) {
+        p.piranha.h = Math.min(34, p.piranha.h + 1.4);
+      } else {
+        p.piranha.h = Math.max(0, p.piranha.h - 1.4);
+      }
+      if (p.piranha.h > 8 && P.invuln === 0 && !Game.easyMode) {
+        const px = p.x + p.w / 2;
+        const py = p.y - p.piranha.h + 12;
+        if (Math.hypot(P.x - px, (P.y - 15) - py) < 20) {
+          damagePlayer('Planta Piranha!');
+          return;
+        }
+      }
+    }
+
+    // Chamas do desejo (Schopenhauer)
+    for (const hz of st.hazards) {
+      if (P.invuln === 0 && !Game.easyMode) {
+        if (P.x + 7 > hz.x && P.x - 7 < hz.x + hz.w && P.y > hz.y + 2 && P.y - 26 < hz.y + hz.h) {
+          damagePlayer('Chamas do desejo! Use os blocos ♪');
+          return;
+        }
+      }
+    }
+
+    // Barras de fogo giratórias (Castelo de Arendt)
+    for (const fb of st.firebars) {
+      fb.angle += fb.speed;
+      if (P.invuln === 0 && !Game.easyMode) {
+        for (let k = 1; k <= fb.count; k++) {
+          const fx = fb.cx + Math.cos(fb.angle) * (k * fb.spacing);
+          const fy = fb.cy + Math.sin(fb.angle) * (k * fb.spacing);
+          if (Math.hypot(P.x - fx, (P.y - 15) - fy) < 14) {
+            damagePlayer('Barra de fogo!');
+            return;
+          }
+        }
+      }
+    }
+
+    // Inimigos (Goomba, Koopa e Hopper)
+    for (const e of st.enemies) {
+      if (!e.alive) continue;
+      if (e.kind === 'hopper') {
+        e.hopTimer--;
+        if (e.hopTimer <= 0 && e.y >= GROUND_Y) {
+          e.vy = -6.8;
+          e.hopTimer = 72;
+        }
+        e.vy += 0.30;
+        e.y = Math.min(GROUND_Y, e.y + e.vy);
+        if (e.y >= GROUND_Y) e.vy = 0;
+      } else {
+        e.x += e.vx;
+        if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.vx); }
+        if (e.x > e.maxX) { e.x = e.maxX; e.vx = -Math.abs(e.vx); }
+      }
+
+      // Colisão Jogador x Inimigo (pular em cima derrota e dá +2 moedas!)
+      if (Math.abs(P.x - e.x) < 19 && P.y > e.y - e.h && P.y - 28 < e.y) {
+        if (P.vy > 0 && prevY <= e.y - e.h + 12) {
+          e.alive = false;
+          P.vy = -7.0;
+          Game.coins += 2;
+          updateTopHUD();
+          AudioEngine.sfx('stomp');
+          spawnParticles(e.x, e.y - 12, '#ffd84d', 12, 3.6);
+          spawnPopup(e.x, e.y - 24, '+2 🪙', '#ffe84d');
+        } else if (P.invuln === 0 && !Game.easyMode) {
+          damagePlayer('Encostou no inimigo! Pule em cima dele.');
+          return;
+        }
+      }
+    }
+
+    // Portal da Eternidade (Fim do Castelo de Arendt)
+    if (st.portal && Math.hypot(P.x - st.portal.x, (P.y - 16) - st.portal.y) < 34) {
+      st.goalGot = st.goalTotal;
+      updateStageHUD();
+      AudioEngine.sfx('clear');
+      returnToOverworld(FINAL_STAGE);
+      return;
+    }
+  }
+
+  // Câmera suave seguindo o personagem
+  const targetCam = Math.max(0, Math.min(worldW - CANVAS_W, P.x - CANVAS_W * 0.36));
+  Game.cam += (targetCam - Game.cam) * 0.16;
+
+  updateTipBar();
+}
+
+/* ============================================================================
+   7. RENDERIZAÇÃO (CENÁRIOS, CANOS, MOEDAS NÍTIDAS, PERSONAGEM E EFEITOS)
+   ============================================================================ */
+const wrap = (v, m) => ((v % m) + m) % m;
+
+function drawCloud(x, y, tint = '#ffffff') {
+  ctx.fillStyle = tint;
+  ctx.beginPath();
+  ctx.arc(x, y, 14, 0, Math.PI * 2);
+  ctx.arc(x + 17, y - 6, 18, 0, Math.PI * 2);
+  ctx.arc(x + 35, y, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(x, y, 35, 14);
+}
+
+function drawBackground(theme, cam) {
+  const skies = {
+    overworld:   ['#4b86ff', '#8ec5ff'],
+    meadow:      ['#4682ff', '#9cd4ff'],
+    temple:      ['#ff8a5b', '#ffd59e'],
+    sky:         ['#2b9df4', '#b8ebff'],
+    clock:       ['#5e4638', '#c79b6b'],
+    music:       ['#11153b', '#2b2469'],
+    underground: ['#0d1221', '#1a2340'],
+    geo:         ['#34a0a4', '#b5e48c'],
+    atelier:     ['#9b5de5', '#f15bb5'],
+    city:        ['#264653', '#e9c46a'],
+    castle:      ['#1a090d', '#4a1219']
+  };
+  const pair = skies[theme] || skies.overworld;
+  const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+  grad.addColorStop(0, pair[0]);
+  grad.addColorStop(1, pair[1]);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+  // Elementos de céu em paralaxe
+  if (theme === 'music' || theme === 'underground' || theme === 'castle') {
+    for (let i = 0; i < 36; i++) {
+      const sx = wrap(i * 73 - cam * 0.15, CANVAS_W);
+      const sy = 18 + (i * 47) % 210;
+      const alpha = 0.4 + 0.5 * Math.abs(Math.sin(Game.tick * 0.04 + i));
+      ctx.fillStyle = theme === 'castle'
+        ? `rgba(255, 140, 66, ${alpha})`
+        : `rgba(255, 245, 180, ${alpha})`;
+      ctx.fillRect(sx, sy, 2.5, 2.5);
+    }
+  } else {
+    for (let k = 0; k < 6; k++) {
+      const cx = wrap(k * 210 - cam * 0.22, CANVAS_W + 160) - 80;
+      const cy = 38 + (k % 3) * 34;
+      drawCloud(cx, cy, theme === 'temple' ? '#fff0dd' : '#ffffff');
+    }
+  }
+
+  // Silhuetas de fundo por tema
+  if (theme === 'overworld' || theme === 'meadow' || theme === 'geo') {
+    for (let k = 0; k < 7; k++) {
+      const hx = wrap(k * 270 - cam * 0.42, CANVAS_W + 280) - 120;
+      ctx.fillStyle = theme === 'geo' ? '#52b788' : '#2fa84f';
+      ctx.beginPath();
+      ctx.ellipse(hx, GROUND_Y, 95, 58 + (k % 3) * 16, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = theme === 'geo' ? '#2d6a4f' : '#1e7e37';
+      ctx.fillRect(hx - 14, GROUND_Y - 28, 6, 10);
+      ctx.fillRect(hx + 12, GROUND_Y - 38, 6, 10);
+    }
+  } else if (theme === 'temple') {
+    for (let k = 0; k < 7; k++) {
+      const px = wrap(k * 160 - cam * 0.35, CANVAS_W + 180) - 60;
+      ctx.fillStyle = 'rgba(255, 244, 224, 0.45)';
+      ctx.fillRect(px, 110, 26, GROUND_Y - 110);
+      ctx.fillRect(px - 6, 102, 38, 12);
+    }
+  } else if (theme === 'clock') {
+    for (let k = 0; k < 5; k++) {
+      const gx = wrap(k * 210 - cam * 0.3, CANVAS_W + 200) - 60;
+      const gy = 100 + (k % 2) * 70;
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(Game.tick * 0.01 * (k % 2 ? 1 : -1));
+      ctx.strokeStyle = 'rgba(255, 214, 153, 0.28)';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let t = 0; t < 8; t++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = 'rgba(255, 214, 153, 0.28)';
+        ctx.fillRect(-5, -45, 10, 12);
+      }
+      ctx.restore();
+    }
+  } else if (theme === 'city') {
+    for (let k = 0; k < 9; k++) {
+      const bx = wrap(k * 120 - cam * 0.35, CANVAS_W + 160) - 60;
+      const bh = 80 + (k * 37) % 110;
+      ctx.fillStyle = 'rgba(20, 33, 45, 0.55)';
+      ctx.fillRect(bx, GROUND_Y - bh, 64, bh);
+      ctx.fillStyle = 'rgba(255, 228, 130, 0.45)';
+      for (let wy = GROUND_Y - bh + 12; wy < GROUND_Y - 16; wy += 20) {
+        ctx.fillRect(bx + 10, wy, 10, 10);
+        ctx.fillRect(bx + 36, wy, 10, 10);
+      }
+    }
+  } else if (theme === 'underground') {
+    ctx.strokeStyle = 'rgba(65, 92, 160, 0.22)';
+    ctx.lineWidth = 2;
+    for (let x = -wrap(cam * 0.4, 48); x < CANVAS_W; x += 48) {
+      for (let y = 0; y < GROUND_Y; y += 32) {
+        ctx.strokeRect(x, y, 48, 32);
+      }
+    }
+  } else if (theme === 'castle') {
+    ctx.fillStyle = 'rgba(255, 90, 30, 0.22)';
+    ctx.fillRect(0, GROUND_Y - 18, CANVAS_W, 18);
+    ctx.strokeStyle = 'rgba(130, 50, 60, 0.3)';
+    ctx.lineWidth = 2;
+    for (let x = -wrap(cam * 0.35, 64); x < CANVAS_W; x += 64) {
+      ctx.strokeRect(x, 40, 64, 120);
+    }
+  }
+}
+
+function drawGroundSegments(grounds, theme) {
+  const styles = {
+    overworld:   { fill: '#c84c0c', top: '#5fb830', stroke: '#7a2c06' },
+    meadow:      { fill: '#c84c0c', top: '#5fb830', stroke: '#7a2c06' },
+    temple:      { fill: '#d6cbb8', top: '#f5efe6', stroke: '#8c806d' },
+    sky:         { fill: '#dceeff', top: '#ffffff', stroke: '#9cc4e4' },
+    clock:       { fill: '#7f5539', top: '#ddb892', stroke: '#4a2e1b' },
+    music:       { fill: '#1d2247', top: '#ffd84d', stroke: '#3a4280' },
+    underground: { fill: '#2c4a75', top: '#5885c4', stroke: '#162742' },
+    geo:         { fill: '#d97724', top: '#70e000', stroke: '#8a4208' },
+    atelier:     { fill: '#5b3e96', top: '#ff8fab', stroke: '#351f63' },
+    city:        { fill: '#495057', top: '#adb5bd', stroke: '#212529' },
+    castle:      { fill: '#4e5266', top: '#8d92a8', stroke: '#262833' }
+  };
+  const st = styles[theme] || styles.overworld;
+
+  for (const [x1, x2] of grounds) {
+    const w = x2 - x1;
+    ctx.fillStyle = st.fill;
+    ctx.fillRect(x1, GROUND_Y, w, CANVAS_H - GROUND_Y);
+
+    if (theme === 'music') {
+      for (let kx = x1; kx < x2; kx += 24) {
+        ctx.fillStyle = '#f8f9fa';
+        ctx.fillRect(kx, GROUND_Y, 22, 16);
+        ctx.fillStyle = '#11152b';
+        ctx.fillRect(kx + 15, GROUND_Y, 10, 10);
+      }
+    } else {
+      ctx.fillStyle = st.top;
+      ctx.fillRect(x1, GROUND_Y, w, 8);
+    }
+
+    ctx.strokeStyle = st.stroke;
+    ctx.lineWidth = 2;
+    for (let bx = x1; bx < x2; bx += 44) {
+      const bw = Math.min(44, x2 - bx);
+      ctx.strokeRect(bx, GROUND_Y + 8, bw, 24);
+      ctx.strokeRect(bx, GROUND_Y + 32, bw, 24);
+    }
+  }
+}
+
+// Desenha um Cano estilo Mario (cadeado no corpo do cano e dica acima da cabeça)
+function drawPipe(p, isLocked = false, showHint = false) {
+  const palettes = {
+    green:  ['#20b83e', '#5cf278', '#117526', '#0a4a17'],
+    gold:   ['#e0a114', '#ffe47a', '#9c6806', '#543500'],
+    blue:   ['#2980d9', '#70c4ff', '#164f8f', '#0b2b52'],
+    purple: ['#8f3dd9', '#cc94ff', '#571c8f', '#2e0b4f'],
+    stone:  ['#72788a', '#adb4c7', '#454957', '#23262e']
+  };
+  const pal = palettes[p.color] || palettes.green;
+
+  // Planta Piranha saindo da boca do cano
+  if (p.piranha && p.piranha.h > 1) {
+    const cx = p.x + p.w / 2;
+    const ph = p.piranha.h;
+    ctx.fillStyle = '#1faa3a';
+    ctx.fillRect(cx - 4, p.y - ph + 10, 8, ph);
+    ctx.fillStyle = '#e52521';
+    ctx.beginPath();
+    ctx.arc(cx, p.y - ph + 8, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(cx - 7, p.y - ph + 5, 4, 4);
+    ctx.fillRect(cx + 3, p.y - ph + 8, 4, 4);
+    ctx.fillRect(cx - 8, p.y - ph - 2, 16, 4);
+  }
+
+  // Corpo do cano
+  ctx.fillStyle = pal[0];
+  ctx.fillRect(p.x + 2, p.y + 14, p.w - 4, p.h - 14);
+  ctx.fillStyle = pal[1];
+  ctx.fillRect(p.x + 7, p.y + 14, 7, p.h - 14);
+  ctx.fillStyle = pal[2];
+  ctx.fillRect(p.x + p.w - 11, p.y + 14, 9, p.h - 14);
+  ctx.strokeStyle = pal[3];
+  ctx.lineWidth = 2;
+  ctx.strokeRect(p.x + 2, p.y + 14, p.w - 4, p.h - 14);
+
+  // Boca (aba superior) do cano
+  ctx.fillStyle = pal[0];
+  ctx.fillRect(p.x - 3, p.y, p.w + 6, 15);
+  ctx.fillStyle = pal[1];
+  ctx.fillRect(p.x + 4, p.y + 1, 8, 13);
+  ctx.fillStyle = pal[2];
+  ctx.fillRect(p.x + p.w - 10, p.y + 1, 11, 13);
+  ctx.strokeStyle = pal[3];
+  ctx.strokeRect(p.x - 3, p.y, p.w + 6, 15);
+
+  // Cadeado no cano de saída OU trava por moedas no corpo do cano
+  if (isLocked) {
+    ctx.fillStyle = '#ff5964';
+    ctx.fillRect(p.x + p.w / 2 - 8, p.y + 21, 16, 14);
+    ctx.strokeStyle = '#fff';
+    ctx.strokeRect(p.x + p.w / 2 - 8, p.y + 21, 16, 14);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 10px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🔒', p.x + p.w / 2, p.y + 32);
+  } else if (p.coinLock > 0) {
+    const cx = p.x + p.w / 2;
+    const cy = p.y + 24;
+    ctx.fillStyle = 'rgba(13, 18, 38, 0.92)';
+    drawRoundRect(ctx, cx - 23, cy - 8, 46, 16, 5);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd84d';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#ffe84d';
+    ctx.font = 'bold 9px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`🔒${p.coinLock}🪙`, cx, cy + 0.5);
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  // Rótulo do cano
+  const label = p.code || p.label || (p.role === 'exit' ? (isLocked ? 'FECHADO' : 'SAÍDA ↓') : '');
+  if (label) {
+    ctx.font = 'bold 8px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(0,0,0,0.68)';
+    ctx.fillText(label, p.x + p.w / 2 + 1, p.y + p.h - 5);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, p.x + p.w / 2, p.y + p.h - 6);
+  }
+
+  // Seta saltitante bem acima da cabeça do personagem (nunca cobrindo o bonequinho)
+  if (showHint) {
+    const bob = Math.sin(Game.tick * 0.16) * 3;
+    const tx = p.x + p.w / 2;
+    const ty = Math.max(24, p.y - 62 + bob);
+    const lockedByCoin = p.coinLock > 0;
+    ctx.fillStyle = 'rgba(13, 18, 38, 0.9)';
+    drawRoundRect(ctx, tx - 38, ty - 13, 76, 18, 6);
+    ctx.fill();
+    ctx.strokeStyle = lockedByCoin ? '#ff6b8a' : '#ffd84d';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = lockedByCoin ? '#ff9aa3' : '#ffd84d';
+    ctx.font = 'bold 9px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(lockedByCoin ? `JUNTE ${p.coinLock}🪙` : '↓ ENTRAR', tx, ty - 1);
+  }
+}
+
+// Desenha Moeda Dourada giratória estilo Mario (100% nítida!)
+function drawGoldCoin(x, y, phase = 0) {
+  const spin = Math.abs(Math.cos(Game.tick * 0.1 + phase));
+  const rx = Math.max(3.5, 10 * spin);
+  const ry = 12;
+
+  ctx.fillStyle = 'rgba(15, 18, 35, 0.34)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 2, rx + 2.5, ry + 2.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffbf00';
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#6b3e00';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  if (rx > 5) {
+    ctx.fillStyle = '#fff275';
+    ctx.beginPath();
+    ctx.ellipse(x - rx * 0.15, y, rx * 0.58, ry * 0.68, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c47a00';
+    ctx.fillRect(x - 1.2, y - 5, 2.4, 10);
+  }
+}
+
+// Desenha Item Principal com medalhão luminoso de altíssimo contraste
+function drawGoalItem(x, y, icon) {
+  const pulse = 1 + Math.sin(Game.tick * 0.14) * 0.08;
+  const r = 17 * pulse;
+
+  ctx.fillStyle = 'rgba(12, 16, 36, 0.8)';
+  ctx.beginPath();
+  ctx.arc(x, y, r + 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  const grad = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, r);
+  grad.addColorStop(0, '#fff9c4');
+  grad.addColorStop(0.55, '#ffd43b');
+  grad.addColorStop(1, '#e08e00');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  const ang = Game.tick * 0.08;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x + Math.cos(ang) * (r + 3) - 2, y + Math.sin(ang) * (r + 3) - 2, 4, 4);
+  ctx.fillRect(x + Math.cos(ang + Math.PI) * (r + 3) - 1.5, y + Math.sin(ang + Math.PI) * (r + 3) - 1.5, 3, 3);
+
+  ctx.font = '21px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(icon, x, y + 1);
+  ctx.textBaseline = 'alphabetic';
+}
+
+// Sprite reutilizável do personagem (Jogo, Tela Inicial e Cartão de Prêmio)
+function drawCharacterSprite(targetCtx, x, y, face, pal, running, grounded, inPipe, tick, scale = 1) {
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.scale(scale, scale);
+
+  const stepOff = running ? Math.sin(tick * 0.45) * 3 : 0;
+  targetCtx.fillStyle = pal.boots;
+  targetCtx.fillRect(-8 + stepOff, -4, 7, 4);
+  targetCtx.fillRect(1 - stepOff, -4, 7, 4);
+
+  targetCtx.fillStyle = pal.overalls;
+  targetCtx.fillRect(-8, -16, 16, 12);
+  targetCtx.fillStyle = pal.accent;
+  targetCtx.fillRect(-5, -14, 3, 3);
+  targetCtx.fillRect(2, -14, 3, 3);
+
+  targetCtx.fillStyle = pal.shirt;
+  targetCtx.fillRect(-9, -22, 18, 8);
+  if (!grounded && !inPipe) {
+    targetCtx.fillRect(face > 0 ? 7 : -12, -29, 5, 10);
+    targetCtx.fillStyle = '#ffd7b0';
+    targetCtx.fillRect(face > 0 ? 7 : -12, -32, 5, 4);
+  }
+
+  targetCtx.fillStyle = '#ffd7b0';
+  targetCtx.fillRect(-7, -32, 14, 10);
+  targetCtx.fillStyle = '#1b1410';
+  targetCtx.fillRect(face > 0 ? 3 : -5, -29, 2, 3);
+  targetCtx.fillRect(face > 0 ? 1 : -7, -24, 6, 2);
+
+  targetCtx.fillStyle = pal.hat;
+  targetCtx.fillRect(-8, -37, 16, 6);
+  targetCtx.fillRect(face > 0 ? 4 : -12, -33, 8, 3);
+  targetCtx.fillStyle = '#fff';
+  targetCtx.fillRect(-2, -36, 4, 3);
+
+  targetCtx.restore();
+}
+
+function drawPlayer() {
+  const P = Game.P;
+  if (P.invuln > 0 && Math.floor(Game.tick / 4) % 2 === 0) return;
+
+  const running = P.grounded && Math.abs(P.vx) > 0.35;
+  const bob = running ? Math.abs(Math.sin(Game.tick * 0.35)) * 2.5 : 0;
+  const x = Math.round(P.x);
+  const y = Math.round(P.y - bob);
+
+  if (!Game.pipeAnim && P.grounded) {
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(x - 10, P.y - 2, 20, 4);
+  }
+
+  if (Game.easyMode) {
+    ctx.strokeStyle = 'rgba(255, 216, 77, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y - 16, 20, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  drawCharacterSprite(ctx, x, y, P.face, getPlayerPalette(), running, P.grounded, !!Game.pipeAnim, Game.tick, 1);
+}
+
+function drawOverworld() {
+  drawBackground('overworld', Game.cam);
+  ctx.save();
+  ctx.translate(-Math.round(Game.cam), 0);
+
+  drawGroundSegments([[0, OVERWORLD_W]], 'overworld');
+
+  // Placa de boas-vindas no início
+  ctx.fillStyle = '#7a5230';
+  ctx.fillRect(46, GROUND_Y - 62, 6, 62);
+  ctx.fillStyle = '#fdf6e3';
+  ctx.fillRect(14, GROUND_Y - 94, 72, 34);
+  ctx.strokeStyle = '#7a5230';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(14, GROUND_Y - 94, 72, 34);
+  ctx.fillStyle = '#2d1c0c';
+  ctx.font = 'bold 9px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('MUSEU', 50, GROUND_Y - 79);
+  ctx.fillText('ESTÉTICA →', 50, GROUND_Y - 67);
+
+  const near = nearOverworldStation();
+  const pipes = getOverworldPipes();
+  const activePipe = standingOnPipe(pipes);
+
+  // 9 estações (Quadro + Bloco ? / ★)
+  STATIONS.forEach(s => {
+    const done = Game.done.has(s.id);
+    const isNear = near === s;
+
+    ctx.fillStyle = '#7a5230';
+    ctx.fillRect(s.wx - 4, GROUND_Y - 56, 8, 56);
+
+    ctx.fillStyle = isNear ? '#38e59c' : (done ? '#ffd84d' : '#d69e2e');
+    ctx.fillRect(s.wx - 34, GROUND_Y - 120, 68, 64);
+    ctx.fillStyle = '#fdf6e3';
+    ctx.fillRect(s.wx - 29, GROUND_Y - 115, 58, 54);
+    ctx.font = '32px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s.icon, s.wx, GROUND_Y - 88);
+
+    const by = GROUND_Y - 166 + (done ? 0 : Math.sin(Game.tick * 0.1) * 3);
+    ctx.fillStyle = done ? '#38e59c' : '#f5a623';
+    ctx.fillRect(s.wx - 15, by, 30, 30);
+    ctx.strokeStyle = done ? '#0e6b43' : '#6b3e00';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(s.wx - 15, by, 30, 30);
+    ctx.fillStyle = done ? '#0d1a14' : '#fff';
+    ctx.font = 'bold 18px Inter, sans-serif';
+    ctx.fillText(done ? '★' : '?', s.wx, by + 16);
+
+    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(0,0,0,0.72)';
+    ctx.fillText(`${s.code} ${s.name}`, s.wx + 1, GROUND_Y - 178);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(`${s.code} ${s.name}`, s.wx, GROUND_Y - 179);
+  });
+
+  // Moedas douradas espalhadas pelo Overworld
+  for (const oc of Game.overworldCoins) {
+    if (oc.collected) continue;
+    const cy = oc.y + Math.sin(Game.tick * 0.1 + oc.id) * 3.5;
+    drawGoldCoin(oc.x, cy, oc.id * 0.7);
+  }
+
+  // Castelo da Eternidade (Final)
+  const fx = FINAL_STAGE.wx;
+  const castleLocked = Game.done.size < 9;
+  ctx.fillStyle = '#9ea3b8';
+  ctx.fillRect(fx - 72, GROUND_Y - 152, 144, 152);
+  for (let k = 0; k < 5; k++) {
+    ctx.fillRect(fx - 72 + k * 31, GROUND_Y - 170, 20, 18);
+  }
+  ctx.strokeStyle = '#5c6075';
+  ctx.lineWidth = 2;
+  for (let y = GROUND_Y - 140; y < GROUND_Y; y += 22) {
+    ctx.strokeRect(fx - 72, y, 144, 22);
+  }
+  ctx.fillStyle = castleLocked ? '#382428' : '#38e59c';
+  ctx.beginPath();
+  ctx.arc(fx, GROUND_Y - 56, 26, Math.PI, 0);
+  ctx.fillRect(fx - 26, GROUND_Y - 56, 52, 56);
+  ctx.fill();
+  if (castleLocked) {
+    ctx.fillStyle = '#ffd84d';
+    ctx.fillRect(fx - 9, GROUND_Y - 32, 18, 16);
+  }
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(fx + 2, GROUND_Y - 220, 3, 52);
+  ctx.fillStyle = castleLocked ? '#ff5c77' : '#ffd84d';
+  ctx.fillRect(fx + 5, GROUND_Y - 220, 30, 18);
+  ctx.font = 'bold 12px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(0,0,0,0.75)';
+  ctx.fillText('Castelo da Eternidade', fx + 1, GROUND_Y - 178);
+  ctx.fillStyle = '#ffd84d';
+  ctx.fillText('Castelo da Eternidade', fx, GROUND_Y - 179);
+
+  if (Game.pipeAnim) drawPlayer();
+  for (const p of pipes) {
+    drawPipe(p, false, activePipe === p);
+  }
+  if (!Game.pipeAnim) drawPlayer();
+
+  drawEffects();
+  ctx.restore();
+}
+
+function drawStage() {
+  const st = Game.stage;
+  drawBackground(st.theme, Game.cam);
+
+  ctx.save();
+  ctx.translate(-Math.round(Game.cam), 0);
+
+  // Lava animada no Castelo
+  if (st.hazardBottom === 'lava') {
+    const grad = ctx.createLinearGradient(0, GROUND_Y + 12, 0, CANVAS_H);
+    grad.addColorStop(0, '#ff8800');
+    grad.addColorStop(0.5, '#e52521');
+    grad.addColorStop(1, '#7a0a0a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, GROUND_Y + 14, st.worldW, CANVAS_H - GROUND_Y);
+    ctx.fillStyle = '#ffd84d';
+    for (let lx = 0; lx < st.worldW; lx += 36) {
+      const wave = Math.sin(Game.tick * 0.12 + lx * 0.08) * 4;
+      ctx.beginPath();
+      ctx.arc(lx, GROUND_Y + 18 + wave, 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Ponte de nuvens no Modo Fácil
+  if (Game.easyMode) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+    ctx.fillRect(0, GROUND_Y + 4, st.worldW, 12);
+  }
+
+  drawGroundSegments(st.grounds, st.theme);
+
+  // Chamas do desejo (Schopenhauer)
+  for (const hz of st.hazards) {
+    for (let fx = hz.x; fx < hz.x + hz.w; fx += 14) {
+      const fh = 10 + Math.sin(Game.tick * 0.25 + fx) * 5;
+      ctx.fillStyle = '#ff5400';
+      ctx.beginPath();
+      ctx.moveTo(fx, hz.y + hz.h);
+      ctx.lineTo(fx + 7, hz.y + hz.h - fh - 6);
+      ctx.lineTo(fx + 14, hz.y + hz.h);
+      ctx.fill();
+      ctx.fillStyle = '#ffd84d';
+      ctx.beginPath();
+      ctx.moveTo(fx + 3, hz.y + hz.h);
+      ctx.lineTo(fx + 7, hz.y + hz.h - fh);
+      ctx.lineTo(fx + 11, hz.y + hz.h);
+      ctx.fill();
+    }
+  }
+
+  // Blocos da fase
+  for (const b of st.blocks) {
+    const by = b.y + (b.bump || 0) + (b.bounce ? b.bounce * 0.5 : 0);
+
+    if (b.kind === 'brick') {
+      ctx.fillStyle = '#b8501c';
+      ctx.fillRect(b.x, by, b.w, b.h);
+      ctx.strokeStyle = '#612508';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(b.x, by, b.w, b.h);
+      ctx.fillStyle = '#e07b42';
+      ctx.fillRect(b.x + 2, by + 2, b.w - 4, 4);
+    } else if (b.kind === 'stone') {
+      ctx.fillStyle = '#cfd4e0';
+      ctx.fillRect(b.x, by, b.w, b.h);
+      ctx.strokeStyle = '#6c7387';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(b.x, by, b.w, b.h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(b.x + 2, by + 2, b.w - 4, 4);
+    } else if (b.kind === 'qblock') {
+      ctx.fillStyle = b.used ? '#8a7e68' : '#f5a623';
+      ctx.fillRect(b.x, by, b.w, b.h);
+      ctx.strokeStyle = '#5c3400';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(b.x, by, b.w, b.h);
+      ctx.fillStyle = b.used ? '#4d4538' : '#fff';
+      ctx.font = 'bold 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.used ? '•' : '?', b.x + b.w / 2, by + b.h / 2 + 1);
+      ctx.textBaseline = 'alphabetic';
+    } else if (b.kind === 'moving') {
+      ctx.fillStyle = '#ffd84d';
+      drawRoundRect(ctx, b.x, by, b.w, b.h, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#7a4c00';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#fff5b8';
+      ctx.fillRect(b.x + 6, by + 3, b.w - 12, 4);
+    } else if (b.kind === 'crumb') {
+      if (b.state === 'falling' && b.y > CANVAS_H + 30) continue;
+      const shake = b.state === 'shaking' ? Math.sin(Game.tick * 1.4) * 3 : 0;
+      ctx.fillStyle = b.state === 'shaking' ? '#ff9f1c' : '#d4a373';
+      ctx.fillRect(b.x + shake, by, b.w, b.h);
+      ctx.strokeStyle = '#5c3a1e';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(b.x + shake, by, b.w, b.h);
+    } else if (b.kind === 'note') {
+      ctx.fillStyle = '#ffffff';
+      drawRoundRect(ctx, b.x, by, b.w, b.h, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#4c1d95';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#7c3aed';
+      ctx.font = 'bold 17px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('♪', b.x + b.w / 2, by + b.h / 2 + 1);
+      ctx.textBaseline = 'alphabetic';
+    } else if (b.kind === 'blinkA' || b.kind === 'blinkB') {
+      const col = b.kind === 'blinkA' ? '#00d2ff' : '#ff7b00';
+      ctx.save();
+      ctx.globalAlpha = b.active ? 1 : 0.24;
+      ctx.fillStyle = col;
+      drawRoundRect(ctx, b.x, by, b.w, b.h, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    } else if (b.kind === 'switch') {
+      ctx.fillStyle = b.active ? '#38e59c' : '#ff5964';
+      drawRoundRect(ctx, b.x, by, b.w, b.h, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = b.active ? '#0b2419' : '#fff';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.label, b.x + b.w / 2, by + b.h / 2 + 1);
+      ctx.textBaseline = 'alphabetic';
+    }
+  }
+
+  // Colecionáveis (moedas douradas e itens de objetivo em alto contraste)
+  for (const it of st.items) {
+    if (it.collected) continue;
+    const iy = it.y + Math.sin(Game.tick * 0.1 + it.bob) * 4;
+    if (it.isGoal) {
+      drawGoalItem(it.x, iy, it.icon);
+    } else {
+      drawGoldCoin(it.x, iy, it.bob);
+    }
+  }
+
+  // Inimigos
+  for (const e of st.enemies) {
+    if (!e.alive) continue;
+    if (e.kind === 'goomba') {
+      ctx.fillStyle = '#8b4513';
+      ctx.beginPath();
+      ctx.arc(e.x, e.y - 14, 12, Math.PI, 0);
+      ctx.fillRect(e.x - 12, e.y - 14, 24, 9);
+      ctx.fill();
+      ctx.fillStyle = '#f5deb3';
+      ctx.fillRect(e.x - 6, e.y - 7, 12, 5);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(e.x - 6, e.y - 15, 3, 4);
+      ctx.fillRect(e.x + 3, e.y - 15, 3, 4);
+      ctx.fillRect(e.x - 10, e.y - 3, 7, 3);
+      ctx.fillRect(e.x + 3, e.y - 3, 7, 3);
+    } else if (e.kind === 'koopa') {
+      ctx.fillStyle = '#20b83e';
+      ctx.beginPath();
+      ctx.ellipse(e.x, e.y - 11, 13, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#ffd84d';
+      ctx.fillRect(e.x + (e.vx >= 0 ? 7 : -14), e.y - 22, 8, 9);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(e.x + (e.vx >= 0 ? 11 : -12), e.y - 19, 2, 3);
+    } else if (e.kind === 'hopper') {
+      ctx.fillStyle = '#ff4d94';
+      ctx.beginPath();
+      ctx.arc(e.x, e.y - 12, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(e.x - 6, e.y - 16, 4, 4);
+      ctx.fillRect(e.x + 2, e.y - 16, 4, 4);
+      ctx.fillStyle = '#111';
+      ctx.fillRect(e.x - 5, e.y - 15, 2, 2);
+      ctx.fillRect(e.x + 3, e.y - 15, 2, 2);
+    }
+  }
+
+  // Barras de fogo giratórias
+  for (const fb of st.firebars) {
+    for (let k = 1; k <= fb.count; k++) {
+      const fx = fb.cx + Math.cos(fb.angle) * (k * fb.spacing);
+      const fy = fb.cy + Math.sin(fb.angle) * (k * fb.spacing);
+      ctx.fillStyle = '#ff4500';
+      ctx.beginPath();
+      ctx.arc(fx, fy, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffe84d';
+      ctx.beginPath();
+      ctx.arc(fx, fy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Portal da Eternidade
+  if (st.portal) {
+    const px = st.portal.x;
+    const py = st.portal.y;
+    const pulse = 28 + Math.sin(Game.tick * 0.12) * 4;
+    const g = ctx.createRadialGradient(px, py, 4, px, py, pulse + 12);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.45, '#38e59c');
+    g.addColorStop(1, 'rgba(56, 229, 156, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(px, py, pulse + 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = '32px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🌀', px, py);
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  const activePipe = standingOnPipe(st.pipes);
+  const exitLocked = st.goalGot < st.goalTotal;
+
+  if (Game.pipeAnim) drawPlayer();
+  for (const p of st.pipes) {
+    const locked = p.role === 'exit' && exitLocked;
+    drawPipe(p, locked, activePipe === p && !locked);
+  }
+  if (!Game.pipeAnim) drawPlayer();
+
+  drawEffects();
+  ctx.restore();
+}
+
+function drawEffects() {
+  for (const pt of Game.particles) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+    ctx.restore();
+  }
+  for (const pop of Game.popups) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, pop.life / 14);
+    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(0,0,0,0.78)';
+    ctx.fillText(pop.text, pop.x + 1, pop.y + 1);
+    ctx.fillStyle = pop.color;
+    ctx.fillText(pop.text, pop.x, pop.y);
+    ctx.restore();
+  }
+}
+
+function drawIris() {
+  if (Game.iris.radius >= 500) return;
+  const cx = Math.max(40, Math.min(CANVAS_W - 40, Game.P.x - Game.cam));
+  const cy = Math.max(40, Math.min(CANVAS_H - 40, Game.P.y - 16));
+  ctx.save();
+  ctx.fillStyle = '#090c1a';
+  ctx.beginPath();
+  ctx.rect(0, 0, CANVAS_W, CANVAS_H);
+  ctx.arc(cx, cy, Math.max(0, Game.iris.radius), 0, Math.PI * 2, true);
+  ctx.fill('evenodd');
+  ctx.restore();
+}
+
+function render() {
+  if (Game.mode === 'stage' && Game.stage) drawStage();
+  else drawOverworld();
+  drawIris();
+}
+
+/* ============================================================================
+   8. MODAIS (ESTAÇÕES, QUIZ, MAPA, TROCA DE MOEDAS E COMPROVANTE DE PRÊMIO)
+   ============================================================================ */
+function showModal(html) {
+  $('card').innerHTML = html;
+  $('modal').classList.add('on');
+  Game.modalOpen = true;
+}
+
+function closeModal() {
+  $('modal').classList.remove('on');
+  Game.modalOpen = false;
+  updateTopHUD();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function openStationModal(s, unlockedQuiz = false) {
+  const isFinal = s === FINAL_STAGE;
+  const alreadyDone = isFinal ? Game.finalDone : Game.done.has(s.id);
+
+  if (isFinal && Game.done.size < 9) {
+    showModal(`
+      <div class="modal-tag">CASTELO TRANCADO 🔒</div>
+      <h2>${s.name}</h2>
+      <div class="who">${s.who}</div>
+      <p>O Castelo da Eternidade ainda está fechado! Entre nos canos das 9 estações do museu, vença os minidesafios e colete todos os conceitos de Estética.</p>
+      <p><strong>Faltam ${9 - Game.done.size} conceitos</strong> para abrir o portão e trocar suas moedas pelo Prêmio Final!</p>
+      <div class="btn-row">
+        <button class="btn go" id="m-close">Continuar explorando</button>
+      </div>
+    `);
+    $('m-close').onclick = closeModal;
+    return;
+  }
+
+  if (!isFinal && !unlockedQuiz && !isStationUnlocked(s)) {
+    const faltam = s.reqCoins - Game.coins;
+    showModal(`
+      <div class="modal-tag">FASE BLOQUEADA POR MOEDAS 🪙</div>
+      <h2>${s.icon} ${s.name}</h2>
+      <div class="who">${s.who}</div>
+      <p>${s.text}</p>
+      <div class="fb no">
+        <strong>Cano fechado:</strong> Junte <strong>${s.reqCoins} moedas 🪙</strong> para desbloquear esta fase!
+        Você tem <strong>${Game.coins}</strong> (faltam <strong>${faltam}</strong> — colete moedas no museu, vença outras fases ou pise nos inimigos!).
+      </div>
+      <div class="btn-row">
+        <button class="btn go" id="m-close">Ir coletar mais moedas</button>
+      </div>
+    `);
+    $('m-close').onclick = closeModal;
+    return;
+  }
+
+  if (unlockedQuiz || alreadyDone) {
+    showModal(`
+      <div class="modal-tag">${unlockedQuiz ? 'FASE CONCLUÍDA! ★' : 'CONCEITO COLETADO ★'} • ${s.code}</div>
+      <h2>${s.icon} ${s.name}</h2>
+      <div class="who">${s.who}</div>
+      <p>${s.text}</p>
+      <div class="btn-row">
+        <button class="btn go" id="m-quiz">Responder à pergunta →</button>
+        ${alreadyDone ? `<button class="btn pipe-go" id="m-replay">🟢 Rejogar fase</button>` : ''}
+        <button class="btn" id="m-close">Fechar</button>
+      </div>
+    `);
+    $('m-quiz').onclick = () => openQuizModal(s);
+    if ($('m-replay')) {
+      $('m-replay').onclick = () => {
+        closeModal();
+        Game.savedOverworldX = Game.P.x;
+        loadStage(s.id);
+      };
+    }
+    $('m-close').onclick = closeModal;
+  } else {
+    showModal(`
+      <div class="modal-tag">FASE ${s.code} • ${s.stageTitle}</div>
+      <h2>${s.icon} ${s.name}</h2>
+      <div class="who">${s.who}</div>
+      <p>${s.text}</p>
+      <div class="fb"><strong>Minidesafio do cano:</strong> ${s.stageHint}</div>
+      <div class="btn-row">
+        <button class="btn pipe-go" id="m-play">🟢 Entrar no cano e jogar fase!</button>
+        <button class="btn" id="m-close">Voltar</button>
+      </div>
+    `);
+    $('m-play').onclick = () => {
+      closeModal();
+      Game.savedOverworldX = Game.P.x;
+      if (!isFinal) {
+        const pipe = getOverworldPipes().find(p => p.station && p.station.id === s.id);
+        if (pipe) enterPipe(pipe, () => loadStage(s.id));
+        else loadStage(s.id);
+      } else {
+        AudioEngine.sfx('pipe');
+        loadStage(9);
+      }
+    };
+    $('m-close').onclick = closeModal;
+  }
+}
+
+function openQuizModal(s) {
+  const isFinal = s === FINAL_STAGE;
+  showModal(`
+    <div class="modal-tag">DESAFIO FILOSÓFICO • ${s.code}</div>
+    <h2>${s.q}</h2>
+    <div class="who">${s.who} — Pode tentar novamente sem perder seu progresso.</div>
+    ${s.opts.map((o, i) => `<button class="btn opt" data-i="${i}">${o}</button>`).join('')}
+    <div id="quiz-fb"></div>
+    <div class="btn-row">
+      <button class="btn" id="m-reread">📖 Reler explicação</button>
+    </div>
+  `);
+
+  $('m-reread').onclick = () => openStationModal(s, true);
+
+  document.querySelectorAll('.opt').forEach(btn => {
+    btn.onclick = () => {
+      const idx = +btn.dataset.i;
+      const fb = $('quiz-fb');
+      if (idx === s.ans) {
+        AudioEngine.sfx('correct');
+        document.querySelectorAll('.opt').forEach(x => { x.disabled = true; });
+        btn.classList.add('ok');
+
+        const wasNew = !isFinal && !Game.done.has(s.id);
+        if (isFinal) Game.finalDone = true;
+        else Game.done.add(s.id);
+
+        let bonusMsg = '';
+        if (wasNew) {
+          Game.coins += 5;
+          updateTopHUD();
+          bonusMsg = ' <strong>(+5 moedas 🪙 de bônus!)</strong>';
+        }
+
+        const justUnlockedCastle = wasNew && Game.done.size === 9;
+        fb.innerHTML = `
+          <div class="fb ok"><strong>Correto!</strong> ${s.why}${bonusMsg}</div>
+          <div class="btn-row">
+            <button class="btn go" id="m-next">
+              ${isFinal ? '🏆 Ir à Sala do Prêmio do Castelo!' : justUnlockedCastle ? '🏰 Coletar ★ e abrir o Castelo!' : '★ Coletar conceito'}
+            </button>
+          </div>
+        `;
+        $('m-next').onclick = () => {
+          closeModal();
+          spawnParticles(Game.P.x, Game.P.y - 24, '#ffd84d', 22, 5.5);
+          if (isFinal) openEndingModal();
+        };
+      } else {
+        AudioEngine.sfx('wrong');
+        btn.classList.add('no');
+        btn.disabled = true;
+        fb.innerHTML = `<div class="fb no"><strong>Quase lá!</strong> Releia a explicação de ${s.who} e tente outra opção.</div>`;
+      }
+    };
+  });
+}
+
+function openMapModal() {
+  showModal(`
+    <div class="modal-tag">MAPA DO MUSEU • ${Game.done.size}/9 CONCEITOS • 🪙 ${Game.coins}</div>
+    <h2>Estações de Estética</h2>
+    <div class="who">Clique em qualquer estação para se teleportar até ela no museu.</div>
+    <div class="concept-grid">
+      ${STATIONS.map(s => {
+        const ok = Game.done.has(s.id);
+        const unlocked = isStationUnlocked(s);
+        const badge = ok ? '★' : (unlocked ? s.code : `🔒${s.reqCoins}🪙`);
+        return `
+          <button class="concept-item ${ok ? 'done' : ''}" data-sid="${s.id}">
+            <div class="ci-top"><span>${s.icon}</span><span>${badge}</span></div>
+            <div class="ci-name">${s.name}</div>
+            <div class="ci-who">${s.who}</div>
+          </button>
+        `;
+      }).join('')}
+    </div>
+    <div class="btn-row">
+      ${Game.done.size === 9 ? `<button class="btn go" id="m-go-castle">🏰 Ir ao Castelo da Eternidade</button>` : ''}
+      <button class="btn" id="m-close">Fechar mapa</button>
+    </div>
+  `);
+
+  document.querySelectorAll('.concept-item').forEach(el => {
+    el.onclick = () => {
+      const id = +el.dataset.sid;
+      closeModal();
+      if (Game.mode === 'stage') returnToOverworld(null);
+      Game.P.x = STATIONS[id].wx;
+      Game.P.y = GROUND_Y;
+      Game.cam = Math.max(0, Math.min(OVERWORLD_W - CANVAS_W, Game.P.x - CANVAS_W * 0.36));
+      AudioEngine.sfx('coin');
+    };
+  });
+  if ($('m-go-castle')) {
+    $('m-go-castle').onclick = () => {
+      closeModal();
+      if (Game.mode === 'stage') returnToOverworld(null);
+      Game.P.x = FINAL_STAGE.wx - 40;
+      Game.P.y = GROUND_Y;
+    };
+  }
+  $('m-close').onclick = closeModal;
+}
+
+// Etapa 1 do Final: Trocar todas as moedas no Castelo pelo Prêmio Final
+function openEndingModal() {
+  AudioEngine.sfx('win');
+  const totalMoedas = Game.coins;
+  showModal(`
+    <div class="modal-tag">SALA DO TESOURO DO CASTELO 🏰</div>
+    <h2>Parabéns, ${escapeHtml(Game.playerName)}! 🎉</h2>
+    <p>Você venceu as 10 fases do <strong>Super Museu das Ideias</strong> e reuniu todos os conceitos de Estética: juízos de fato e de valor, beleza objetiva e subjetiva (Platão, Hume, Kant, Hegel), o alívio estético (Schopenhauer), as definições de arte (Duchamp, Wittgenstein, Langer), a arte como fenômeno social (Lukács) e a eternidade na obra humana (Hannah Arendt).</p>
+    <div class="fb ok">
+      <strong>Tesouro acumulado:</strong> você juntou <strong>🪙 ${totalMoedas} moedas</strong> na sua jornada! Troque todas elas agora pelo seu <strong>Prêmio Final</strong>.
+    </div>
+    <div class="btn-row">
+      <button class="btn go" id="m-trade-prize" style="width:100%; font-size:1rem;">
+        🪙 Trocar minhas ${totalMoedas} moedas pelo Prêmio Final!
+      </button>
+    </div>
+  `);
+
+  $('m-trade-prize').onclick = () => {
+    Game.tradedCoins = Game.coins;
+    Game.coins = 0;
+    updateTopHUD();
+    AudioEngine.sfx('clear');
+    setTimeout(() => AudioEngine.sfx('win'), 220);
+    openPrizeCertificateModal();
+  };
+}
+
+// Etapa 2 do Final: Comprovante Oficial do Prêmio (com data/hora reais para print!)
+function openPrizeCertificateModal() {
+  const agora = new Date();
+  const dataReal = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const horaReal = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const cfg = CONFIG_PREMIO_PROFESSOR;
+  const codigoCheck = `EST-${String(Game.tradedCoins).padStart(3, '0')}-${agora.getHours()}${String(agora.getMinutes()).padStart(2, '0')}`;
+
+  const linkHtml = cfg.linkPremioUrl
+    ? `<div style="margin-top:10px;"><a class="btn go" href="${escapeHtml(cfg.linkPremioUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;">${escapeHtml(cfg.linkPremioTexto || '🔗 Acessar prêmio')}</a></div>`
+    : '';
+
+  let qrSrc = '';
+  if (cfg.qrCodeImagemUrl) {
+    qrSrc = cfg.qrCodeImagemUrl;
+  } else if (cfg.qrCodeConteudo) {
+    qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(cfg.qrCodeConteudo)}`;
+  }
+
+  const qrHtml = qrSrc
+    ? `<div class="prize-qr-wrap">
+         <img src="${escapeHtml(qrSrc)}" alt="QR Code do Prêmio" onerror="this.src='https://placehold.co/160x160/181e36/ffd84d?text=QR+Code'">
+         <span style="font-size:0.78rem;color:var(--mut);">${escapeHtml(cfg.qrCodeLegenda || '')}</span>
+       </div>`
+    : '';
+
+  showModal(`
+    <div class="prize-ticket">
+      <div class="prize-print-banner">📸 TIRE UM PRINT E MOSTRE AO PROFESSOR PARA RECEBER O SEU PRÊMIO!</div>
+      <div class="modal-tag">${escapeHtml(cfg.tituloPremio)}</div>
+
+      <div class="prize-header-row">
+        <canvas id="prize-avatar-cv" class="prize-avatar" width="68" height="68"></canvas>
+        <div style="text-align:left;">
+          <h2 style="margin:0; font-size:1.3rem;">${escapeHtml(Game.playerName)}</h2>
+          <div style="font-size:0.82rem; color:var(--gold); font-weight:700;">Mestre do Super Museu das Ideias ★</div>
+        </div>
+      </div>
+
+      <p style="font-size:0.92rem; margin:8px 0;">${escapeHtml(cfg.mensagemParabens)}</p>
+
+      <div class="prize-meta">
+        <div class="prize-stat">
+          <span>Data e Hora Reais</span>
+          <strong>📅 ${dataReal} às ${horaReal}</strong>
+        </div>
+        <div class="prize-stat">
+          <span>Moedas Trocadas</span>
+          <strong>🪙 ${Game.tradedCoins} moedas • ★ 9/9 + Castelo</strong>
+        </div>
+      </div>
+
+      <div class="prize-reward-box">
+        ${escapeHtml(cfg.descricaoPremio)}
+        ${linkHtml}
+        ${qrHtml}
+      </div>
+
+      <div class="prize-code">Registro da jornada: ${codigoCheck}</div>
+    </div>
+
+    <div class="discuss-box">
+      <strong>🗣️ Para debater em sala de aula:</strong>
+      <ul>
+        <li>Você acha que um tapete onde um gato derrubou tinta pode ser arte? E se uma criança de 10 anos o tivesse pintado?</li>
+        <li>Se a arte expressa sentimentos humanos, uma obra feita com Inteligência Artificial perde valor? Por quê?</li>
+      </ul>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn go" id="m-restart">🔄 Jogar de novo</button>
+      <button class="btn" id="m-keep">Continuar passeando</button>
+    </div>
+  `);
+
+  const pcv = $('prize-avatar-cv');
+  if (pcv) {
+    const pctx = pcv.getContext('2d');
+    pctx.clearRect(0, 0, 68, 68);
+    drawCharacterSprite(pctx, 34, 54, 1, getPlayerPalette(), false, true, false, 0, 1.25);
+  }
+
+  $('m-restart').onclick = () => {
+    Game.done.clear();
+    Game.finalDone = false;
+    Game.coins = 0;
+    Game.tradedCoins = 0;
+    Game.overworldCoins = createOverworldCoins();
+    Game.attempts = {};
+    Game.P.x = 85;
+    Game.P.y = GROUND_Y;
+    Game.savedOverworldX = 85;
+    returnToOverworld(null);
+    closeModal();
+  };
+  $('m-keep').onclick = closeModal;
+}
+
+function triggerTalkOrEnter() {
+  if (Game.modalOpen || Game.pipeAnim || !Game.started) return;
+  if (Game.mode === 'overworld') {
+    const pipes = getOverworldPipes();
+    const onPipe = standingOnPipe(pipes);
+    if (onPipe) {
+      if (onPipe.isWarp) {
+        enterPipe(onPipe, () => {
+          const dest = OVERWORLD_WARPS.find(w => Math.abs(w.x - onPipe.targetX) < 40);
+          exitPipe(dest || { x: onPipe.targetX, y: GROUND_Y - 40, w: 42, h: 40, color: 'blue' });
+        });
+      } else if (onPipe.station) {
+        if (!isStationUnlocked(onPipe.station)) {
+          AudioEngine.sfx('bump');
+          openStationModal(onPipe.station, false);
+        } else {
+          Game.savedOverworldX = Game.P.x;
+          enterPipe(onPipe, () => loadStage(onPipe.station.id));
+        }
+      }
+      return;
+    }
+    const near = nearOverworldStation();
+    if (near) openStationModal(near, false);
+  } else if (Game.stage) {
+    const onPipe = standingOnPipe(Game.stage.pipes);
+    if (onPipe) {
+      Game.keys.down = true;
+      Game.downPrev = false;
+      setTimeout(() => { Game.keys.down = false; }, 80);
+    }
+  }
+}
+
+let lastTip = '';
+let lastToastState = false;
+function updateTipBar() {
+  let msg = '';
+  const isToast = Game.toastTimer > 0 && !!Game.toastText;
+  if (isToast) {
+    msg = Game.toastText;
+  } else if (Game.mode === 'stage' && Game.stage) {
+    const st = Game.stage;
+    const onPipe = standingOnPipe(st.pipes);
+    if (onPipe && onPipe.role === 'exit' && st.goalGot >= st.goalTotal) {
+      msg = '<strong>Cano aberto!</strong> Aperte <strong>↓ Cano</strong> para sair e responder à pergunta!';
+    } else if (onPipe && onPipe.role === 'warp') {
+      msg = `<strong>Cano secreto!</strong> Aperte <strong>↓ Cano</strong> para ${onPipe.label.toLowerCase()}!`;
+    } else {
+      msg = `<strong>${st.meta.stageTitle}:</strong> ${st.meta.stageHint}`;
+    }
+  } else {
+    const pipes = getOverworldPipes();
+    const onPipe = standingOnPipe(pipes);
+    const near = nearOverworldStation();
+    if (onPipe && onPipe.station) {
+      if (!isStationUnlocked(onPipe.station)) {
+        msg = `Cano <strong>${onPipe.station.code}</strong> trancado! Junte <strong>${onPipe.station.reqCoins} moedas 🪙</strong> para abrir (você tem ${Game.coins}).`;
+      } else {
+        msg = `Em cima do cano <strong>${onPipe.station.code} (${onPipe.station.name})</strong> — aperte <strong>↓ Cano</strong> para jogar a fase!`;
+      }
+    } else if (onPipe && onPipe.isWarp) {
+      msg = '<strong>Cano de Atalho!</strong> Aperte <strong>↓ Cano</strong> para viajar rápido pelo museu.';
+    } else if (near === FINAL_STAGE) {
+      msg = Game.done.size < 9
+        ? `<strong>Castelo da Eternidade trancado:</strong> faltam ${9 - Game.done.size} conceitos.`
+        : '<strong>Castelo da Eternidade aberto!</strong> Aperte <strong>Interagir</strong> para a fase final e trocar suas moedas pelo prêmio!';
+    } else if (near) {
+      msg = `<strong>${near.who} — ${near.name}:</strong> aperte <strong>Interagir</strong> ou suba no cano ao lado (<strong>↓ Cano</strong>)!`;
+    } else if (Game.done.size === 9) {
+      msg = 'Todos os 9 conceitos coletados! Corra até o <strong>Castelo da Eternidade</strong> à direita!';
+    } else {
+      msg = 'Colete <strong>moedas douradas 🪙</strong> para abrir canos especiais e troque todas no Castelo pelo <strong>Prêmio Final</strong>!';
+    }
+  }
+  if (msg !== lastTip || isToast !== lastToastState) {
+    const tipEl = $('tip-bar');
+    tipEl.innerHTML = msg;
+    tipEl.classList.toggle('toast-active', isToast);
+    $('fs-tip').innerHTML = msg;
+    lastTip = msg;
+    lastToastState = isToast;
+  }
+}
+
+/* ============================================================================
+   9. TELA INICIAL, TELA CHEIA, MULTITOUCH MÓVEL E LOOP PRINCIPAL
+   ============================================================================ */
+function renderAvatarPreview() {
+  const pcv = $('avatar-preview');
+  if (!pcv) return;
+  const pctx = pcv.getContext('2d');
+  pctx.clearRect(0, 0, 96, 96);
+  drawCharacterSprite(pctx, 48, 74, 1, getPlayerPalette(), false, true, false, Game.tick, 1.6);
+}
+
+function initStartScreen() {
+  const picker = $('color-picker');
+  picker.innerHTML = PLAYER_COLORS.map(c => `
+    <button type="button" class="color-swatch ${c.id === Game.playerColorId ? 'selected' : ''}" data-cid="${c.id}">
+      <span class="swatch-dot" style="background:linear-gradient(135deg, ${c.hat} 50%, ${c.overalls} 50%);"></span>
+      <span>${c.name}</span>
+    </button>
+  `).join('');
+
+  picker.querySelectorAll('.color-swatch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Game.playerColorId = btn.dataset.cid;
+      picker.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      renderAvatarPreview();
+    });
+  });
+
+  const startAction = () => {
+    const rawName = $('player-name-input').value.trim();
+    Game.playerName = rawName || 'Aventureiro(a)';
+    Game.started = true;
+    $('player-subtitle').textContent = `Jogador(a): ${Game.playerName} • Filosofia`;
+    $('start-overlay').classList.add('hidden');
+    unlockAudioOnce();
+    AudioEngine.sfx('switch');
+    updateTopHUD();
+    updateTipBar();
+  };
+
+  $('btn-start-game').addEventListener('click', startAction);
+  $('player-name-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') startAction();
+  });
+
+  renderAvatarPreview();
+}
+
+function unlockAudioOnce() {
+  if (!AudioEngine.isStarted() && AudioEngine.isEnabled()) {
+    AudioEngine.startMusic();
+  }
+}
+
+function toggleSoundUI() {
+  const next = !AudioEngine.isEnabled();
+  AudioEngine.setEnabled(next);
+  const btn = $('btn-audio');
+  btn.textContent = next ? '🔊 Som' : '🔇 Mudo';
+  btn.classList.toggle('active', next);
+  $('fs-btn-audio').textContent = next ? '🔊' : '🔇';
+}
+
+function syncCombinedKeys() {
+  ['left', 'right', 'jump', 'down'].forEach(k => {
+    Game.keys[k] = !!(Game.kbKeys[k] || Game.touchKeys[k]);
+  });
+}
+
+function setFullscreenState(active) {
+  document.body.classList.toggle('is-fullscreen', active);
+  const btn = $('btn-fs');
+  btn.textContent = active ? '✕ Sair' : '⛶ Tela Cheia';
+  btn.classList.toggle('active', active);
+}
+
+function toggleFullscreen() {
+  const goingFull = !document.body.classList.contains('is-fullscreen');
+  setFullscreenState(goingFull);
+  try {
+    if (goingFull) {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } else {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  } catch (e) {}
+}
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && document.body.classList.contains('is-fullscreen')) {
+    setFullscreenState(false);
+  }
+});
+
+document.addEventListener('webkitfullscreenchange', () => {
+  if (!document.webkitFullscreenElement && document.body.classList.contains('is-fullscreen')) {
+    setFullscreenState(false);
+  }
+});
+
+window.addEventListener('keydown', e => {
+  if (!Game.started) return;
+  unlockAudioOnce();
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { Game.kbKeys.left = true; syncCombinedKeys(); e.preventDefault(); }
+  else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { Game.kbKeys.right = true; syncCombinedKeys(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') { Game.kbKeys.jump = true; syncCombinedKeys(); e.preventDefault(); }
+  else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { Game.kbKeys.down = true; syncCombinedKeys(); e.preventDefault(); }
+  else if ((e.key === 'e' || e.key === 'E' || e.key === 'Enter') && !Game.modalOpen) { e.preventDefault(); triggerTalkOrEnter(); }
+  else if (e.key === 'm' || e.key === 'M') { toggleSoundUI(); }
+  else if (e.key === 'f' || e.key === 'F') { if (!Game.modalOpen) toggleFullscreen(); }
+  else if (e.key === 'Escape') {
+    if (Game.modalOpen) closeModal();
+    else if (document.body.classList.contains('is-fullscreen')) toggleFullscreen();
+    else if (Game.mode === 'stage') returnToOverworld(null);
+  }
+});
+
+window.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') Game.kbKeys.left = false;
+  else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') Game.kbKeys.right = false;
+  else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') Game.kbKeys.jump = false;
+  else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') Game.kbKeys.down = false;
+  syncCombinedKeys();
+});
+
+// Controles multitouch com suporte a deslizar o polegar entre ◀ e ▶ no celular
+const activePointers = new Map();
+function refreshTouchState() {
+  Game.touchKeys.left = false;
+  Game.touchKeys.right = false;
+  Game.touchKeys.jump = false;
+  Game.touchKeys.down = false;
+  for (const key of activePointers.values()) {
+    Game.touchKeys[key] = true;
+  }
+  document.querySelectorAll('[data-key]').forEach(btn => {
+    btn.classList.toggle('pressed', !!Game.touchKeys[btn.dataset.key]);
+  });
+  syncCombinedKeys();
+}
+
+document.querySelectorAll('[data-key]').forEach(btn => {
+  const k = btn.dataset.key;
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    unlockAudioOnce();
+    activePointers.set(e.pointerId, k);
+    if (btn.setPointerCapture) {
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    refreshTouchState();
+  });
+
+  if (k === 'left' || k === 'right') {
+    btn.addEventListener('pointermove', e => {
+      if (!activePointers.has(e.pointerId)) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const hitBtn = el && el.closest ? el.closest('.dpad-dir') : null;
+      if (hitBtn && hitBtn.dataset.key && activePointers.get(e.pointerId) !== hitBtn.dataset.key) {
+        activePointers.set(e.pointerId, hitBtn.dataset.key);
+        refreshTouchState();
+      }
+    });
+  }
+
+  const endPointer = e => {
+    if (activePointers.delete(e.pointerId)) refreshTouchState();
+  };
+  btn.addEventListener('pointerup', endPointer);
+  btn.addEventListener('pointercancel', endPointer);
+});
+
+window.addEventListener('blur', () => {
+  activePointers.clear();
+  Game.kbKeys = { left: false, right: false, jump: false, down: false };
+  refreshTouchState();
+});
+
+$('btn-talk').addEventListener('contextmenu', e => e.preventDefault());
+$('btn-talk').addEventListener('click', () => {
+  unlockAudioOnce();
+  triggerTalkOrEnter();
+});
+
+$('btn-map').addEventListener('click', () => {
+  if (!Game.started) return;
+  unlockAudioOnce();
+  openMapModal();
+});
+
+$('fs-btn-map').addEventListener('click', () => {
+  if (!Game.started) return;
+  unlockAudioOnce();
+  openMapModal();
+});
+
+$('btn-audio').addEventListener('click', toggleSoundUI);
+$('fs-btn-audio').addEventListener('click', toggleSoundUI);
+$('btn-fs').addEventListener('click', toggleFullscreen);
+$('fs-btn-exit').addEventListener('click', toggleFullscreen);
+
+$('btn-easy').addEventListener('click', () => {
+  Game.easyMode = !Game.easyMode;
+  updateStageHUD();
+  AudioEngine.sfx('switch');
+  showToast(
+    Game.easyMode
+      ? '🛡️ <strong>Modo Fácil ativado!</strong> Pontes seguras, sem dano e blocos sempre firmes.'
+      : '⚔️ <strong>Modo Fácil desativado.</strong> Desafio padrão ativo!',
+    150
+  );
+});
+
+$('btn-exit-stage').addEventListener('click', () => {
+  if (Game.mode === 'stage') returnToOverworld(null);
+});
+
+function gameLoop() {
+  update();
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+window.onload = function () {
+  initStartScreen();
+  updateTopHUD();
+  updateStageHUD();
+  updateTipBar();
+  gameLoop();
+};
+</script>
+</body>
+</html>
